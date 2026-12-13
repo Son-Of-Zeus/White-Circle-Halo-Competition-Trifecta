@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Results data lives in one file under `src/data/`, read only through `src/lib/modelzoo.ts` (`getData`, `summarize`, `familyStats`, `computeScores`, `validateReplay`). Why: every displayed number must be derived from the file, never typed into a component.
+- The data file is imported twice from the same path: `?raw` (parsed once, avoids TS inferring a huge literal type) and `?url` (the download link). Why: one source for both the page and the download.
+- Rules for totals and replay maths are covered in `src/test/modelzoo.test.ts`; update it when the data file or those functions change.
+- Canvas colours for signed values come from `divergingRgb` in `src/lib/modelzoo.ts`, which mirrors the `--div-*` tokens in `src/styles.css`; change both together.
+- Fonts are bundled `@fontsource` packages imported in `src/styles.css`. Why: the page makes no external requests.
+- Replay playback is a single pass that stops on the result; autoplay is skipped under prefers-reduced-motion.
