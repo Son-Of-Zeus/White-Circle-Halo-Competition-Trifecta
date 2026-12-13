@@ -196,6 +196,7 @@ export function ResearchWriteup() {
       <article className="mx-auto max-w-5xl px-5 sm:px-8">
         <header className="py-24 sm:py-32">
           <Reveal>
+            <p className="mb-3 text-lg font-semibold tracking-tight">Team Trifecta</p>
             <p className="text-base font-medium text-muted-foreground">
               White Circle Halo Competition 2026 · NVIDIA Nemotron post-training
             </p>

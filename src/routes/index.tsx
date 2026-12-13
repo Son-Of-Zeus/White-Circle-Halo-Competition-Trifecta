@@ -76,7 +76,7 @@ function Index() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-12 max-w-[1240px] items-center justify-between gap-6 px-5 sm:px-8">
-          <p className="truncate text-sm font-semibold tracking-tight">{data.suite}</p>
+          <p className="truncate text-sm font-semibold tracking-tight">Team Trifecta</p>
           <nav aria-label="Sections" className="flex shrink-0 gap-3 text-xs sm:gap-8">
             <a href="#replay" className={navLink}>
               Replay
