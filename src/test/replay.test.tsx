@@ -10,6 +10,8 @@ vi.mock("@/components/replay/PixelCanvas", () => ({
 }));
 
 beforeEach(() => {
+  // jsdom has no scrolling; Play again brings the stages back into view.
+  Element.prototype.scrollIntoView = vi.fn();
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   vi.stubGlobal("IntersectionObserver", class {
     observe() {}
@@ -44,5 +46,17 @@ describe("immediate replay results", () => {
     render(<ReplayStage replay={replay} />);
     fireEvent.click(screen.getByRole("button", { name: "Play again" }));
     expectImmediateResults(1);
+  });
+});
+
+describe("replay layout", () => {
+  it("places the digit picker and Play again before the stages they restart", () => {
+    render(<ReplayStage replay={replay} />);
+    const before = (a: Element, b: Element) =>
+      (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    const stages = screen.getByRole("img", { name: "Stage 1: 8 feature maps for this digit" });
+    expect(before(screen.getByRole("group", { name: "Example digits" }), stages)).toBe(true);
+    expect(before(screen.getByRole("button", { name: "Play again" }), stages)).toBe(true);
+    expect(before(stages, screen.getByTestId("head-base"))).toBe(true);
   });
 });

@@ -49,3 +49,5 @@ use the editor.
 - Replay stage timing controls emphasis only, never the visibility of maps, features or results. Why: digit changes and Play again must show results immediately.
 
 - The opening and research titles use phrase-level line breaks with a smaller model-name line, preserving the complete title text for heading accessibility and metadata. Why: avoid broken hyphenated phrases and an oversized model identifier.
+
+- Replay order is digit picker, playback controls, stages, then the agent cards; stages sit side by side from the `md` breakpoint. Why: every control that restarts playback must be next to the stages it animates.

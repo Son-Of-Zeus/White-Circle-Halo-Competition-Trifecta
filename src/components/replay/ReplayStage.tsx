@@ -42,11 +42,11 @@ function Connector({ flowing }: { flowing: boolean }) {
   const cls = cn("stroke-foreground/40", flowing && "flow-path stroke-foreground");
   return (
     <div aria-hidden className="flex shrink-0 items-center justify-center">
-      <svg width="28" height="12" className="hidden xl:block">
+      <svg width="28" height="12" className="hidden md:block">
         <path d="M0 6 H22" fill="none" strokeWidth="1.5" className={cls} />
         <path d="M22 2 L28 6 L22 10 Z" className="fill-foreground/40" />
       </svg>
-      <svg width="12" height="28" className="xl:hidden">
+      <svg width="12" height="28" className="md:hidden">
         <path d="M6 0 V22" fill="none" strokeWidth="1.5" className={cls} />
         <path d="M2 22 L6 28 L10 22 Z" className="fill-foreground/40" />
       </svg>
@@ -136,7 +136,7 @@ function FeatureStrip({ features, revealed }: { features: number[]; revealed: bo
   return (
     <div role="img" aria-label={label}>
       {/* Wide screens: one row per feature, zero line down the middle. */}
-      <svg viewBox="0 0 84 240" className="hidden h-60 w-[84px] xl:block">
+      <svg viewBox="0 0 84 240" className="hidden h-60 w-[84px] md:block">
         <rect width="84" height="240" className="fill-muted" />
         {revealed &&
           features.map((v, j) => (
@@ -152,7 +152,7 @@ function FeatureStrip({ features, revealed }: { features: number[]; revealed: bo
         <line x1="42" x2="42" y1="0" y2="240" className="stroke-foreground/50" strokeWidth="1" />
       </svg>
       {/* Narrow screens: one column per feature, zero line across the middle. */}
-      <svg viewBox="0 0 240 72" className="w-full xl:hidden">
+      <svg viewBox="0 0 240 72" className="w-full md:hidden">
         <rect width="240" height="72" className="fill-muted" />
         {revealed &&
           features.map((v, j) => (
@@ -238,6 +238,7 @@ function OutputHead({
   trueLabel,
   revealed,
   highlight,
+  active,
   children,
 }: {
   side: Side;
@@ -245,13 +246,19 @@ function OutputHead({
   trueLabel: number;
   revealed: boolean;
   highlight: number | null;
+  active: boolean;
   children: ReactNode;
 }) {
   const prediction = argmax(scores);
   return (
     <div
       data-testid={`head-${side}`}
-      className={cn("min-w-0 rounded-2xl border-2 bg-card p-4", sideBorder[side])}
+      data-active={active}
+      className={cn(
+        "min-w-0 rounded-2xl border-2 bg-card p-4 motion-safe:transition-shadow",
+        sideBorder[side],
+        active && "shadow-soft ring-4 ring-foreground/10",
+      )}
     >
       <h4 className={cn("text-sm font-semibold", sideText[side])}>{SIDE_LABEL[side]}</h4>
       <div className="mt-3 flex items-center gap-4">
@@ -415,6 +422,16 @@ export function ReplayStage({ replay }: { replay: Replay }) {
     setPlaying(!reducedMotion.current);
     return next;
   };
+  /** Bring the stages back on screen when a restart would otherwise animate out of view. */
+  const showFlow = () => {
+    const el = flowRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    // Only when the first stage is off screen; the controls sit just above it.
+    if (r.top < 64 || r.top > window.innerHeight * 0.6) {
+      el.scrollIntoView({ block: "start", behavior: reducedMotion.current ? "auto" : "smooth" });
+    }
+  };
   const onStripKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (delta === 0) return;
@@ -470,176 +487,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
         </p>
       )}
 
-      <div ref={flowRef} className="flex flex-col items-center gap-2 px-6 pt-2 pb-10 sm:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-0">
-        <StageBlock title="Handwritten digit" detail="28 × 28 pixels" active={step === 0}>
-          <PixelCanvas
-            width={28}
-            height={28}
-            rgb={inputRgb}
-            className="h-[168px] w-[168px] rounded-xl"
-            label={`Handwritten digit from the MNIST test set, true digit ${sample.label}`}
-          />
-          <p className="mt-2 text-sm">
-            True digit{" "}
-            <span data-testid="true-digit" className="tabular-nums text-lg font-medium">
-              {sample.label}
-            </span>
-          </p>
-        </StageBlock>
-
-        <Connector flowing={flowingInto(1)} />
-        <StageBlock
-          title="Stage 1"
-          detail="8 maps · 12 × 12"
-          active={step === 1}
-          className="w-full max-w-md xl:w-[136px]"
-        >
-          <MapGrid
-            name="Stage 1"
-            maps={sample.maps[0] ?? []}
-            revealed={true}
-            className="grid-cols-8 xl:grid-cols-2"
-          />
-        </StageBlock>
-
-        <Connector flowing={flowingInto(2)} />
-        <StageBlock
-          title="Stage 2"
-          detail="6 maps · 4 × 4"
-          active={step === 2}
-          className="w-full max-w-xs xl:w-[112px]"
-        >
-          <MapGrid
-            name="Stage 2"
-            maps={sample.maps[1] ?? []}
-            revealed={true}
-            className="grid-cols-6 xl:grid-cols-2"
-          />
-        </StageBlock>
-
-        <Connector flowing={flowingInto(3)} />
-        <StageBlock
-          title="Stage 3"
-          detail="4 maps · 3 × 3"
-          active={step === 3}
-          className="w-full max-w-56 xl:w-[112px]"
-        >
-          <MapGrid
-            name="Stage 3"
-            maps={sample.maps[2] ?? []}
-            revealed={true}
-            className="grid-cols-4 xl:grid-cols-2"
-          />
-        </StageBlock>
-
-        <Connector flowing={flowingInto(4)} />
-        <StageBlock
-          title="Features"
-          detail="20 values"
-          active={step === 4}
-          className="w-full max-w-md xl:w-auto"
-        >
-          <FeatureStrip features={sample.features} revealed={true} />
-        </StageBlock>
-
-      </div>
-
-      <div id="replay-weights" className="border-t border-border px-6 py-6 sm:px-8">
-        <h3 className="text-sm font-semibold">CNN after each agent’s repair attempt</h3>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Hover or focus a weight row to highlight its digit in the class scores in the same card.
-          Rows are digits 0–9; columns are the 20 features. Each heatmap uses its own colour range.
-        </p>
-        <div className="mt-5 grid items-start gap-4 sm:grid-cols-2">
-          {SIDES.map((side) => (
-            <OutputHead
-              key={side}
-              side={side}
-              scores={scores[side]}
-              trueLabel={sample.label}
-              revealed={true}
-              highlight={hover?.side === side ? hover.c : null}
-            >
-              <WeightHeatmap
-                side={side}
-                weights={replay[`${side}Weight`]}
-                bias={replay[`${side}Bias`]}
-                onRow={(c) => setHover(c === null ? null : { side, c })}
-              />
-            </OutputHead>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 bg-muted/60 px-6 py-4 text-xs text-muted-foreground sm:px-8">
-        <span className="flex items-center gap-2 tabular-nums">
-          −1
-          <span
-            aria-hidden
-            className="h-2 w-28 bg-linear-to-r from-div-neg via-div-zero to-div-pos"
-          />
-          +1 <span className="font-sans">activation (tanh), same scale for every map</span>
-        </span>
-        <span>The stages up to the features are identical for both agents. Only the final layer differs.</span>
-        <span>Class scores are raw outputs of the final layer, not probabilities.</span>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 px-6 py-5 sm:px-8">
-        <Button
-          size="sm"
-          className="rounded-full px-4"
-          onClick={() => {
-            setStep(0);
-            setPlaying(true);
-          }}
-        >
-          Play again
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          className="rounded-full px-4"
-          disabled={done}
-          onClick={() => setPlaying((p) => !p)}
-        >
-          {playing || done ? "Pause" : "Resume"}
-        </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          className="rounded-full px-4"
-          disabled={done}
-          onClick={() => {
-            setPlaying(false);
-            setStep((s) => Math.min(LAST_STEP, s + 1));
-          }}
-        >
-          Step
-        </Button>
-        <Button size="sm" variant="outline" className="rounded-full px-4" onClick={() => select(selected + 1)}>
-          Next digit
-        </Button>
-        <div role="group" aria-label="Speed" className="flex items-center gap-1 sm:ml-2">
-          <span className="mr-1 text-xs text-muted-foreground">Speed</span>
-          {SPEEDS.map((s) => (
-            <Button
-              key={s}
-              size="sm"
-              variant={s === speed ? "secondary" : "ghost"}
-              aria-pressed={s === speed}
-              className="rounded-full px-3 tabular-nums"
-              onClick={() => setSpeed(s)}
-            >
-              {s}×
-            </Button>
-          ))}
-        </div>
-        <p aria-live="polite" className="sr-only">
-          {`Result for true digit ${sample.label}: ${SIDE_LABEL.base} reads ${argmax(scores.base)}, ${SIDE_LABEL.trained} reads ${argmax(scores.trained)}.`}
-        </p>
-      </div>
-
-      <div className="border-t border-border p-6 sm:p-8">
+      <div className="border-t border-border px-6 py-6 sm:px-8">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm font-semibold">Pick a digit</h3>
           <p className="text-xs text-muted-foreground">
@@ -700,6 +548,177 @@ export function ReplayStage({ replay }: { replay: Replay }) {
             ` All ${replay.samples.length * SIDES.length} readings were recomputed here and match the recorded outputs.`}
         </p>
       </div>
+      <div className="flex flex-wrap items-center gap-2 border-t border-border px-6 pt-5 pb-3 sm:px-8">
+        <Button
+          size="sm"
+          className="rounded-full px-4"
+          onClick={() => {
+            setStep(reducedMotion.current ? LAST_STEP : 0);
+            setPlaying(!reducedMotion.current);
+            showFlow();
+          }}
+        >
+          Play again
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="rounded-full px-4"
+          disabled={done}
+          onClick={() => setPlaying((p) => !p)}
+        >
+          {playing || done ? "Pause" : "Resume"}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="rounded-full px-4"
+          disabled={done}
+          onClick={() => {
+            setPlaying(false);
+            setStep((s) => Math.min(LAST_STEP, s + 1));
+          }}
+        >
+          Step
+        </Button>
+        <Button size="sm" variant="outline" className="rounded-full px-4" onClick={() => select(selected + 1)}>
+          Next digit
+        </Button>
+        <div role="group" aria-label="Speed" className="flex items-center gap-1 sm:ml-2">
+          <span className="mr-1 text-xs text-muted-foreground">Speed</span>
+          {SPEEDS.map((s) => (
+            <Button
+              key={s}
+              size="sm"
+              variant={s === speed ? "secondary" : "ghost"}
+              aria-pressed={s === speed}
+              className="rounded-full px-3 tabular-nums"
+              onClick={() => setSpeed(s)}
+            >
+              {s}×
+            </Button>
+          ))}
+        </div>
+        <p aria-live="polite" className="sr-only">
+          {`Result for true digit ${sample.label}: ${SIDE_LABEL.base} reads ${argmax(scores.base)}, ${SIDE_LABEL.trained} reads ${argmax(scores.trained)}.`}
+        </p>
+      </div>
+
+      <div ref={flowRef} className="flex scroll-mt-32 flex-col items-center gap-2 px-6 pt-2 pb-6 sm:px-8 md:flex-row md:items-center md:justify-between md:gap-0">
+        <StageBlock title="Handwritten digit" detail="28 × 28 pixels" active={step === 0}>
+          <PixelCanvas
+            width={28}
+            height={28}
+            rgb={inputRgb}
+            className="h-28 w-28 rounded-xl xl:h-[168px] xl:w-[168px]"
+            label={`Handwritten digit from the MNIST test set, true digit ${sample.label}`}
+          />
+          <p className="mt-2 text-sm">
+            True digit{" "}
+            <span data-testid="true-digit" className="tabular-nums text-lg font-medium">
+              {sample.label}
+            </span>
+          </p>
+        </StageBlock>
+
+        <Connector flowing={flowingInto(1)} />
+        <StageBlock
+          title="Stage 1"
+          detail="8 maps · 12 × 12"
+          active={step === 1}
+          className="w-full max-w-md md:w-[116px] xl:w-[136px]"
+        >
+          <MapGrid
+            name="Stage 1"
+            maps={sample.maps[0] ?? []}
+            revealed={true}
+            className="grid-cols-8 md:grid-cols-2"
+          />
+        </StageBlock>
+
+        <Connector flowing={flowingInto(2)} />
+        <StageBlock
+          title="Stage 2"
+          detail="6 maps · 4 × 4"
+          active={step === 2}
+          className="w-full max-w-xs md:w-[100px] xl:w-[112px]"
+        >
+          <MapGrid
+            name="Stage 2"
+            maps={sample.maps[1] ?? []}
+            revealed={true}
+            className="grid-cols-6 md:grid-cols-2"
+          />
+        </StageBlock>
+
+        <Connector flowing={flowingInto(3)} />
+        <StageBlock
+          title="Stage 3"
+          detail="4 maps · 3 × 3"
+          active={step === 3}
+          className="w-full max-w-56 md:w-[100px] xl:w-[112px]"
+        >
+          <MapGrid
+            name="Stage 3"
+            maps={sample.maps[2] ?? []}
+            revealed={true}
+            className="grid-cols-4 md:grid-cols-2"
+          />
+        </StageBlock>
+
+        <Connector flowing={flowingInto(4)} />
+        <StageBlock
+          title="Features"
+          detail="20 values"
+          active={step === 4}
+          className="w-full max-w-md md:w-auto"
+        >
+          <FeatureStrip features={sample.features} revealed={true} />
+        </StageBlock>
+
+      </div>
+
+      <div id="replay-weights" className="border-t border-border px-6 py-6 sm:px-8">
+        <h3 className="text-sm font-semibold">CNN after each agent’s repair attempt</h3>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Hover or focus a weight row to highlight its digit in the class scores in the same card.
+          Rows are digits 0–9; columns are the 20 features. Each heatmap uses its own colour range.
+        </p>
+        <div className="mt-5 grid items-start gap-4 sm:grid-cols-2">
+          {SIDES.map((side) => (
+            <OutputHead
+              key={side}
+              side={side}
+              scores={scores[side]}
+              trueLabel={sample.label}
+              revealed={true}
+              highlight={hover?.side === side ? hover.c : null}
+              active={done}
+            >
+              <WeightHeatmap
+                side={side}
+                weights={replay[`${side}Weight`]}
+                bias={replay[`${side}Bias`]}
+                onRow={(c) => setHover(c === null ? null : { side, c })}
+              />
+            </OutputHead>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 bg-muted/60 px-6 py-4 text-xs text-muted-foreground sm:px-8">
+        <span className="flex items-center gap-2 tabular-nums">
+          −1
+          <span
+            aria-hidden
+            className="h-2 w-28 bg-linear-to-r from-div-neg via-div-zero to-div-pos"
+          />
+          +1 <span className="font-sans">activation (tanh), same scale for every map</span>
+        </span>
+        <span>The stages up to the features are identical for both agents. Only the final layer differs.</span>
+        <span>Class scores are raw outputs of the final layer, not probabilities.</span>
+      </div>
+
     </div>
   );
 }
