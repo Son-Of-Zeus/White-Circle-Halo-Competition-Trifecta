@@ -43,3 +43,5 @@ use the editor.
 - Writeup data and chart controls are covered in `src/test/research.test.tsx`; update it with `src/lib/research.ts`.
 - `src/lib/research.ts` holds two experiments kept apart: `RESEARCH` (earlier three-stage comparison, feeds the chart) and `FINAL` (final paired benchmark, two models). Why: the owner reports them separately and SFT exists only in the earlier one.
 - Public model identifiers in the pipeline and reproduction links share `ARTIFACTS`; archived `RESEARCH.ids` remain unchanged. Why: displayed and copied release values must agree without modifying archived run data.
+
+- Replay weights and class scores share one compact card per agent; never put them in separate scroll regions or behind an expansion control. Why: weight-row interaction must keep the matching score visible.

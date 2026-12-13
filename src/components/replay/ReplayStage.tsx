@@ -54,46 +54,6 @@ function Connector({ flowing }: { flowing: boolean }) {
   );
 }
 
-function SplitConnector({ flowing }: { flowing: boolean }) {
-  const cls = flowing ? "flow-path" : "opacity-60";
-  return (
-    <div aria-hidden className="shrink-0 xl:self-stretch">
-      <div className="relative hidden h-full w-8 xl:block">
-        <svg
-          viewBox="0 0 44 100"
-          preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full"
-        >
-          {SIDES.map((side, i) => (
-            <path
-              key={side}
-              d={`M0 50 C22 50 22 ${i === 0 ? 25 : 75} 44 ${i === 0 ? 25 : 75}`}
-              fill="none"
-              stroke={sideVar[side]}
-              strokeWidth="1.5"
-              vectorEffect="non-scaling-stroke"
-              className={cls}
-            />
-          ))}
-        </svg>
-      </div>
-      <svg viewBox="0 0 100 32" preserveAspectRatio="none" className="h-8 w-full xl:hidden">
-        {SIDES.map((side, i) => (
-          <path
-            key={side}
-            d={`M50 0 C50 16 ${i === 0 ? 25 : 75} 16 ${i === 0 ? 25 : 75} 32`}
-            fill="none"
-            stroke={sideVar[side]}
-            strokeWidth="1.5"
-            vectorEffect="non-scaling-stroke"
-            className={cls}
-          />
-        ))}
-      </svg>
-    </div>
-  );
-}
-
 function StageBlock({
   title,
   detail,
@@ -230,12 +190,12 @@ function ScoreBars({
     : `${SIDE_LABEL[side]} class scores: not shown yet`;
   return (
     <div className="min-w-0 flex-1">
-      <svg viewBox="0 0 200 104" role="img" aria-label={label} className="w-full">
+      <svg viewBox="0 0 200 104" role="img" aria-label={label} className="max-h-36 w-full">
         {scores.map((s, c) => {
           const h = revealed ? (Math.abs(s) / scale) * 40 : 0;
           const isPrediction = revealed && c === prediction;
           return (
-            <g key={c}>
+            <g key={c} data-testid={`score-${side}-${c}`} data-highlighted={highlight === c}>
               {highlight === c && (
                 <rect x={c * 20} y={0} width={20} height={104} className="fill-accent" />
               )}
@@ -278,12 +238,14 @@ function OutputHead({
   trueLabel,
   revealed,
   highlight,
+  children,
 }: {
   side: Side;
   scores: number[];
   trueLabel: number;
   revealed: boolean;
   highlight: number | null;
+  children: ReactNode;
 }) {
   const prediction = argmax(scores);
   return (
@@ -292,7 +254,7 @@ function OutputHead({
       className={cn("min-w-0 rounded-2xl border-2 bg-card p-4", sideBorder[side])}
     >
       <h4 className={cn("text-sm font-semibold", sideText[side])}>{SIDE_LABEL[side]}</h4>
-      <div className="mt-1 flex flex-col gap-2 xl:flex-row xl:items-center xl:gap-4">
+      <div className="mt-3 flex items-center gap-4">
         <div className="shrink-0">
           <p className="text-xs text-muted-foreground">reads</p>
           <p
@@ -323,6 +285,7 @@ function OutputHead({
             : "Differs from the true digit"
           : ""}
       </p>
+      <div className="mt-5 border-t border-border pt-4">{children}</div>
     </div>
   );
 }
@@ -345,8 +308,8 @@ function WeightHeatmap({
     return out;
   }, [weights, scale]);
   return (
-    <div className="min-w-0">
-      <h4 className={cn("text-sm font-semibold", sideText[side])}>{SIDE_LABEL[side]}</h4>
+    <div className="mx-auto min-w-0 max-w-sm">
+      <h5 className="text-xs font-semibold">Final-layer weights</h5>
       <p className="mb-2 tabular-nums text-xs text-muted-foreground">
         10 × 20 weights · colour range ±{scale.toFixed(2)}
       </p>
@@ -371,7 +334,7 @@ function WeightHeatmap({
                 key={c}
                 type="button"
                 aria-label={`${SIDE_LABEL[side]}, weights for digit ${c}, bias ${signed(bias[c] ?? 0, 3)}`}
-                className="outline-hidden hover:ring-2 hover:ring-foreground focus-visible:ring-2 focus-visible:ring-foreground"
+                className="scroll-mt-96 scroll-mb-12 outline-hidden hover:ring-2 hover:ring-foreground focus-visible:ring-2 focus-visible:ring-foreground"
                 onMouseEnter={() => onRow(c)}
                 onFocus={() => onRow(c)}
                 onBlur={() => onRow(null)}
@@ -389,7 +352,6 @@ export function ReplayStage({ replay }: { replay: Replay }) {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const [showWeights, setShowWeights] = useState(false);
   const [hover, setHover] = useState<{ side: Side; c: number } | null>(null);
   const reducedMotion = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -580,28 +542,32 @@ export function ReplayStage({ replay }: { replay: Replay }) {
           <FeatureStrip features={sample.features} revealed={step >= 4} />
         </StageBlock>
 
-        <div className="w-full xl:flex xl:w-auto xl:items-stretch">
-          <SplitConnector flowing={flowingInto(5)} />
-          <div
-            className={cn(
-              "rounded-2xl p-3 outline-1 outline-transparent xl:w-[300px]",
-              step === LAST_STEP && playing && "outline-foreground/60",
-            )}
-          >
-            <p className="mb-3 text-sm font-semibold">CNN after each agent’s repair attempt</p>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-1">
-              {SIDES.map((side) => (
-                <OutputHead
-                  key={side}
-                  side={side}
-                  scores={scores[side]}
-                  trueLabel={sample.label}
-                  revealed={done}
-                  highlight={hover?.side === side ? hover.c : null}
-                />
-              ))}
-            </div>
-          </div>
+      </div>
+
+      <div id="replay-weights" className="border-t border-border px-6 py-6 sm:px-8">
+        <h3 className="text-sm font-semibold">CNN after each agent’s repair attempt</h3>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Hover or focus a weight row to highlight its digit in the class scores in the same card.
+          Rows are digits 0–9; columns are the 20 features. Each heatmap uses its own colour range.
+        </p>
+        <div className="mt-5 grid items-start gap-4 sm:grid-cols-2">
+          {SIDES.map((side) => (
+            <OutputHead
+              key={side}
+              side={side}
+              scores={scores[side]}
+              trueLabel={sample.label}
+              revealed={done}
+              highlight={hover?.side === side ? hover.c : null}
+            >
+              <WeightHeatmap
+                side={side}
+                weights={replay[`${side}Weight`]}
+                bias={replay[`${side}Bias`]}
+                onRow={(c) => setHover(c === null ? null : { side, c })}
+              />
+            </OutputHead>
+          ))}
         </div>
       </div>
 
@@ -668,46 +634,12 @@ export function ReplayStage({ replay }: { replay: Replay }) {
             </Button>
           ))}
         </div>
-        <Button
-          size="sm"
-          variant={showWeights ? "secondary" : "outline"}
-          aria-pressed={showWeights}
-          aria-controls="replay-weights"
-          className="rounded-full px-4 sm:ml-auto"
-          onClick={() => {
-            setShowWeights((v) => !v);
-            setHover(null);
-          }}
-        >
-          Inspect weights
-        </Button>
         <p aria-live="polite" className="sr-only">
           {done
             ? `Result for true digit ${sample.label}: ${SIDE_LABEL.base} reads ${argmax(scores.base)}, ${SIDE_LABEL.trained} reads ${argmax(scores.trained)}.`
             : `${STEP_LABELS[step] ?? ""}, step ${step + 1} of ${STEP_LABELS.length}.`}
         </p>
       </div>
-
-      {showWeights && (
-        <div id="replay-weights" className="border-t border-border p-6 sm:p-8">
-          <div className="grid gap-8 sm:grid-cols-2">
-            {SIDES.map((side) => (
-              <WeightHeatmap
-                key={side}
-                side={side}
-                weights={replay[`${side}Weight`]}
-                bias={replay[`${side}Bias`]}
-                onRow={(c) => setHover(c === null ? null : { side, c })}
-              />
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Each agent’s final layer: rows are digits 0–9, columns are the 20 features. Hover or
-            focus a row to highlight that digit in the scores above. Each heatmap uses its own
-            colour range.
-          </p>
-        </div>
-      )}
 
       <div className="border-t border-border p-6 sm:p-8">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
