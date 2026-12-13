@@ -8,12 +8,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/500.css";
-@import "@fontsource/ibm-plex-sans/600.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource-variable/inter/index.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -36,9 +31,9 @@
  */
 
 @theme inline {
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  /* One family site-wide: the system face on Apple devices, bundled Inter elsewhere. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Helvetica Neue", Arial, sans-serif;
+  --shadow-soft: 0 30px 80px -40px oklch(0.22 0.02 265 / 0.28), 0 2px 6px -2px oklch(0.22 0.02 265 / 0.06);
   --color-agent-base: var(--agent-base);
   --color-agent-trained: var(--agent-trained);
   --color-div-neg: var(--div-neg);
@@ -87,33 +82,33 @@
 }
 
 :root {
-  --radius: 0.375rem;
-  --background: oklch(0.975 0.008 85);
-  --foreground: oklch(0.21 0.02 265);
-  --card: oklch(0.992 0.004 85);
-  --card-foreground: oklch(0.21 0.02 265);
-  --popover: oklch(0.992 0.004 85);
-  --popover-foreground: oklch(0.21 0.02 265);
-  --primary: oklch(0.21 0.02 265);
-  --primary-foreground: oklch(0.975 0.008 85);
-  --secondary: oklch(0.945 0.01 85);
-  --secondary-foreground: oklch(0.21 0.02 265);
-  --muted: oklch(0.945 0.01 85);
-  --muted-foreground: oklch(0.44 0.02 265);
-  --accent: oklch(0.93 0.012 85);
-  --accent-foreground: oklch(0.21 0.02 265);
+  --radius: 0.75rem;
+  --background: oklch(0.99 0.002 265);
+  --foreground: oklch(0.23 0.006 270);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.23 0.006 270);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.23 0.006 270);
+  --primary: oklch(0.23 0.006 270);
+  --primary-foreground: oklch(0.99 0.002 265);
+  --secondary: oklch(0.965 0.003 265);
+  --secondary-foreground: oklch(0.23 0.006 270);
+  --muted: oklch(0.965 0.003 265);
+  --muted-foreground: oklch(0.5 0.008 270);
+  --accent: oklch(0.94 0.004 265);
+  --accent-foreground: oklch(0.23 0.006 270);
   --destructive: oklch(0.5 0.19 27);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.87 0.012 85);
-  --input: oklch(0.82 0.012 85);
-  --ring: oklch(0.5 0.15 290);
+  --border: oklch(0.91 0.004 265);
+  --input: oklch(0.86 0.004 265);
+  --ring: oklch(0.52 0.19 285);
   /* The two agents. Distinct hues, neither one a warning color. */
-  --agent-base: oklch(0.5 0.15 290);
-  --agent-trained: oklch(0.5 0.1 185);
+  --agent-base: oklch(0.52 0.19 285);
+  --agent-trained: oklch(0.55 0.11 185);
   /* Diverging scale for signed values. Mirrored as RGB in src/lib/modelzoo.ts for canvas drawing. */
-  --div-neg: rgb(38 103 173);
-  --div-zero: rgb(240 236 228);
-  --div-pos: rgb(204 96 22);
+  --div-neg: rgb(0 113 227);
+  --div-zero: rgb(238 238 242);
+  --div-pos: rgb(240 120 30);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -174,6 +169,16 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
@@ -194,4 +199,25 @@
 }
 .pixelated {
   image-rendering: pixelated;
+}
+
+
+/* Thin reading-progress line under the header, driven by page scroll where supported. */
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.scroll-progress {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: grow-x linear both;
+    animation-timeline: scroll(root);
+  }
 }

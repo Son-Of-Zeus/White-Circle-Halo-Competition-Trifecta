@@ -42,9 +42,9 @@ function Connector({ flowing }: { flowing: boolean }) {
   const cls = cn("stroke-foreground/40", flowing && "flow-path stroke-foreground");
   return (
     <div aria-hidden className="flex shrink-0 items-center justify-center">
-      <svg width="36" height="12" className="hidden xl:block">
-        <path d="M0 6 H30" fill="none" strokeWidth="1.5" className={cls} />
-        <path d="M30 2 L36 6 L30 10 Z" className="fill-foreground/40" />
+      <svg width="28" height="12" className="hidden xl:block">
+        <path d="M0 6 H22" fill="none" strokeWidth="1.5" className={cls} />
+        <path d="M22 2 L28 6 L22 10 Z" className="fill-foreground/40" />
       </svg>
       <svg width="12" height="28" className="xl:hidden">
         <path d="M6 0 V22" fill="none" strokeWidth="1.5" className={cls} />
@@ -58,7 +58,7 @@ function SplitConnector({ flowing }: { flowing: boolean }) {
   const cls = flowing ? "flow-path" : "opacity-60";
   return (
     <div aria-hidden className="shrink-0 xl:self-stretch">
-      <div className="relative hidden h-full w-11 xl:block">
+      <div className="relative hidden h-full w-8 xl:block">
         <svg
           viewBox="0 0 44 100"
           preserveAspectRatio="none"
@@ -110,13 +110,13 @@ function StageBlock({
   return (
     <div
       className={cn(
-        "shrink-0 rounded-md p-2 outline-1 outline-transparent motion-safe:transition-[outline-color]",
+        "shrink-0 rounded-2xl p-3 outline-1 outline-transparent motion-safe:transition-[outline-color]",
         active && "outline-foreground/60",
         className,
       )}
     >
       <p className="text-xs font-semibold">{title}</p>
-      <p className="mb-2 font-mono text-[11px] text-muted-foreground">{detail}</p>
+      <p className="mb-2 tabular-nums text-xs text-muted-foreground">{detail}</p>
       {children}
     </div>
   );
@@ -252,7 +252,7 @@ function ScoreBars({
                 y={100}
                 textAnchor="middle"
                 fontSize="10"
-                className="font-mono"
+                className="tabular-nums"
                 fill={isPrediction ? sideVar[side] : "var(--muted-foreground)"}
                 fontWeight={isPrediction ? 600 : 400}
               >
@@ -263,7 +263,7 @@ function ScoreBars({
         })}
         <line x1="0" x2="200" y1="44" y2="44" className="stroke-foreground/60" strokeWidth="1" />
       </svg>
-      <p className="font-mono text-[11px] text-muted-foreground">
+      <p className="tabular-nums text-xs text-muted-foreground">
         {revealed
           ? `class scores · bar range ±${scale.toFixed(2)}`
           : "class scores"}
@@ -289,26 +289,23 @@ function OutputHead({
   return (
     <div
       data-testid={`head-${side}`}
-      className={cn("min-w-0 rounded-md border-2 bg-card p-3", sideBorder[side])}
+      className={cn("min-w-0 rounded-2xl border-2 bg-card p-4", sideBorder[side])}
     >
       <h4 className={cn("text-sm font-semibold", sideText[side])}>{SIDE_LABEL[side]}</h4>
       <div className="mt-1 flex flex-col gap-2 xl:flex-row xl:items-center xl:gap-4">
         <div className="shrink-0">
-          <p className="text-[11px] text-muted-foreground">reads</p>
+          <p className="text-xs text-muted-foreground">reads</p>
           <p
             data-testid={`prediction-${side}`}
             aria-label={
               revealed ? `${SIDE_LABEL[side]} reads ${prediction}` : `${SIDE_LABEL[side]}: no result yet`
             }
             className={cn(
-              "font-mono text-7xl leading-none font-medium tabular-nums",
+              "text-7xl leading-none font-semibold tracking-tight tabular-nums",
               revealed ? sideText[side] : "text-muted-foreground/40",
             )}
           >
             {revealed ? prediction : "–"}
-          </p>
-          <p className="mt-1 h-4 text-[11px] text-muted-foreground">
-            {revealed ? (prediction === trueLabel ? "matches the true digit" : "differs from the true digit") : ""}
           </p>
         </div>
         <ScoreBars
@@ -319,6 +316,13 @@ function OutputHead({
           highlight={highlight}
         />
       </div>
+      <p className="mt-2 min-h-4 text-xs text-muted-foreground">
+        {revealed
+          ? prediction === trueLabel
+            ? "Matches the true digit"
+            : "Differs from the true digit"
+          : ""}
+      </p>
     </div>
   );
 }
@@ -343,11 +347,11 @@ function WeightHeatmap({
   return (
     <div className="min-w-0">
       <h4 className={cn("text-sm font-semibold", sideText[side])}>{SIDE_LABEL[side]}</h4>
-      <p className="mb-2 font-mono text-[11px] text-muted-foreground">
+      <p className="mb-2 tabular-nums text-xs text-muted-foreground">
         10 × 20 weights · colour range ±{scale.toFixed(2)}
       </p>
       <div className="flex gap-1.5">
-        <div className="grid shrink-0 grid-rows-10 font-mono text-[10px] text-muted-foreground">
+        <div className="grid shrink-0 grid-rows-10 tabular-nums text-[10px] text-muted-foreground">
           {weights.map((_, c) => (
             <span key={c} className="flex items-center">
               {c}
@@ -388,6 +392,8 @@ export function ReplayStage({ replay }: { replay: Replay }) {
   const [showWeights, setShowWeights] = useState(false);
   const [hover, setHover] = useState<{ side: Side; c: number } | null>(null);
   const reducedMotion = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const flowRef = useRef<HTMLDivElement>(null);
   const thumbs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const sample = replay.samples[selected] ?? replay.samples[0];
@@ -405,8 +411,24 @@ export function ReplayStage({ replay }: { replay: Replay }) {
   // First visit: play once, or jump to the result for visitors who prefer reduced motion.
   useEffect(() => {
     reducedMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion.current) setStep(LAST_STEP);
-    else setPlaying(true);
+    if (reducedMotion.current) {
+      setStep(LAST_STEP);
+      return;
+    }
+    // Start the single playback once the stage has scrolled into view.
+    const el = flowRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setPlaying(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   // One pass through the stages; stops on the result and never loops.
@@ -447,17 +469,17 @@ export function ReplayStage({ replay }: { replay: Replay }) {
   const inputRgb = thumbRgb[selected] ?? [];
 
   return (
-    <div className="rounded-lg border border-border bg-card">
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-border p-4">
+    <div ref={rootRef} className="overflow-clip rounded-3xl border border-border bg-card shadow-soft">
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 p-6 sm:p-8">
         <div className="min-w-0">
-          <p className="inline-block rounded-sm bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+          <p className="inline-block rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">
             Reconstructed CNN replay · recorded agent results
           </p>
-          <p className="mt-2 text-base font-medium">
+          <p className="mt-4 max-w-xl text-xl font-semibold tracking-tight sm:text-2xl">
             The output layer was damaged. Can the agent restore digit recognition?
           </p>
         </div>
-        <ol aria-label="Replay stages" className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px]">
+        <ol aria-label="Replay stages" className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
           {STEP_LABELS.map((label, i) => (
             <li
               key={label}
@@ -486,18 +508,18 @@ export function ReplayStage({ replay }: { replay: Replay }) {
         </p>
       )}
 
-      <div className="flex flex-col items-center gap-1 p-4 xl:flex-row xl:items-center xl:justify-between xl:gap-0">
+      <div ref={flowRef} className="flex flex-col items-center gap-2 px-6 pt-2 pb-10 sm:px-8 xl:flex-row xl:items-center xl:justify-between xl:gap-0">
         <StageBlock title="Handwritten digit" detail="28 × 28 pixels" active={step === 0}>
           <PixelCanvas
             width={28}
             height={28}
             rgb={inputRgb}
-            className="h-[168px] w-[168px]"
+            className="h-[168px] w-[168px] rounded-xl"
             label={`Handwritten digit from the MNIST test set, true digit ${sample.label}`}
           />
           <p className="mt-2 text-sm">
             True digit{" "}
-            <span data-testid="true-digit" className="font-mono text-lg font-medium">
+            <span data-testid="true-digit" className="tabular-nums text-lg font-medium">
               {sample.label}
             </span>
           </p>
@@ -562,12 +584,12 @@ export function ReplayStage({ replay }: { replay: Replay }) {
           <SplitConnector flowing={flowingInto(5)} />
           <div
             className={cn(
-              "rounded-md p-2 outline-1 outline-transparent xl:w-[330px]",
+              "rounded-2xl p-3 outline-1 outline-transparent xl:w-[300px]",
               step === LAST_STEP && playing && "outline-foreground/60",
             )}
           >
-            <p className="mb-2 text-xs font-semibold">CNN after each agent’s repair attempt</p>
-            <div className="grid grid-cols-2 gap-2 xl:grid-cols-1">
+            <p className="mb-3 text-sm font-semibold">CNN after each agent’s repair attempt</p>
+            <div className="grid grid-cols-2 gap-3 xl:grid-cols-1">
               {SIDES.map((side) => (
                 <OutputHead
                   key={side}
@@ -583,8 +605,8 @@ export function ReplayStage({ replay }: { replay: Replay }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
-        <span className="flex items-center gap-2 font-mono">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-2 bg-muted/60 px-6 py-4 text-xs text-muted-foreground sm:px-8">
+        <span className="flex items-center gap-2 tabular-nums">
           −1
           <span
             aria-hidden
@@ -596,9 +618,10 @@ export function ReplayStage({ replay }: { replay: Replay }) {
         <span>Class scores are raw outputs of the final layer, not probabilities.</span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-border p-4">
+      <div className="flex flex-wrap items-center gap-2 px-6 py-5 sm:px-8">
         <Button
           size="sm"
+          className="rounded-full px-4"
           onClick={() => {
             setStep(0);
             setPlaying(true);
@@ -609,6 +632,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
         <Button
           size="sm"
           variant="outline"
+          className="rounded-full px-4"
           disabled={done}
           onClick={() => setPlaying((p) => !p)}
         >
@@ -617,6 +641,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
         <Button
           size="sm"
           variant="outline"
+          className="rounded-full px-4"
           disabled={done}
           onClick={() => {
             setPlaying(false);
@@ -625,7 +650,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
         >
           Step
         </Button>
-        <Button size="sm" variant="outline" onClick={() => select(selected + 1)}>
+        <Button size="sm" variant="outline" className="rounded-full px-4" onClick={() => select(selected + 1)}>
           Next digit
         </Button>
         <div role="group" aria-label="Speed" className="flex items-center gap-1 sm:ml-2">
@@ -636,7 +661,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
               size="sm"
               variant={s === speed ? "secondary" : "ghost"}
               aria-pressed={s === speed}
-              className="px-2 font-mono"
+              className="rounded-full px-3 tabular-nums"
               onClick={() => setSpeed(s)}
             >
               {s}×
@@ -648,7 +673,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
           variant={showWeights ? "secondary" : "outline"}
           aria-pressed={showWeights}
           aria-controls="replay-weights"
-          className="sm:ml-auto"
+          className="rounded-full px-4 sm:ml-auto"
           onClick={() => {
             setShowWeights((v) => !v);
             setHover(null);
@@ -664,8 +689,8 @@ export function ReplayStage({ replay }: { replay: Replay }) {
       </div>
 
       {showWeights && (
-        <div id="replay-weights" className="border-t border-border p-4">
-          <div className="grid grid-cols-2 gap-4">
+        <div id="replay-weights" className="border-t border-border p-6 sm:p-8">
+          <div className="grid gap-8 sm:grid-cols-2">
             {SIDES.map((side) => (
               <WeightHeatmap
                 key={side}
@@ -684,8 +709,8 @@ export function ReplayStage({ replay }: { replay: Replay }) {
         </div>
       )}
 
-      <div className="border-t border-border p-4">
-        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+      <div className="border-t border-border p-6 sm:p-8">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="text-sm font-semibold">Pick a digit</h3>
           <p className="text-xs text-muted-foreground">
             Under each: true digit, then what{" "}
@@ -697,7 +722,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
           role="group"
           aria-label="Example digits"
           onKeyDown={onStripKey}
-          className="grid grid-cols-5 gap-1.5 sm:grid-cols-10 xl:grid-cols-20"
+          className="grid grid-cols-5 gap-2 sm:grid-cols-10 xl:grid-cols-20"
         >
           {replay.samples.map((s, i) => {
             const o = outcomes[i] ?? { base: -1, trained: -1 };
@@ -712,12 +737,12 @@ export function ReplayStage({ replay }: { replay: Replay }) {
                 aria-label={`Example ${i + 1}: true digit ${s.label}, ${SIDE_LABEL.base} read ${o.base}, ${SIDE_LABEL.trained} read ${o.trained}`}
                 onClick={() => select(i)}
                 className={cn(
-                  "rounded-sm border p-1 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+                  "rounded-xl border p-1.5 text-left outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                   i === selected ? "border-foreground bg-accent" : "border-border hover:bg-muted",
                 )}
               >
-                <PixelCanvas width={28} height={28} rgb={thumbRgb[i] ?? []} className="aspect-square w-full" />
-                <span className="mt-1 flex items-center justify-between font-mono text-[11px] leading-none">
+                <PixelCanvas width={28} height={28} rgb={thumbRgb[i] ?? []} className="aspect-square w-full rounded-md" />
+                <span className="mt-1 flex items-center justify-between tabular-nums text-xs leading-none">
                   <span className="font-medium">{s.label}</span>
                   <span className="flex gap-0.5">
                     {SIDES.map((side) => (
@@ -738,7 +763,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
             );
           })}
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-4 text-sm text-muted-foreground">
           A filled box means the reading matches the true digit. These {replay.samples.length}{" "}
           examples are the first two probe images of each digit, in probe order.
           {mismatches.length === 0 &&

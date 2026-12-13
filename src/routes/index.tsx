@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { BenchmarkResults, DownloadLink } from "@/components/BenchmarkResults";
 import { ReplayStage } from "@/components/replay/ReplayStage";
+import { Reveal } from "@/components/Reveal";
 import { TimelinePair } from "@/components/replay/Timeline";
 import { SIDE_LABEL, findEpisode, getData, percent, summarize } from "@/lib/modelzoo";
 
@@ -38,17 +39,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function formatSetting(value: unknown): string {
-  if (value === null || value === undefined) return "not set";
-  if (Array.isArray(value)) return value.join(", ");
-  if (typeof value === "object") {
-    return Object.entries(value)
-      .map(([k, v]) => `${k}: ${String(v)}`)
-      .join(", ");
-  }
-  return String(value);
-}
-
 function Index() {
   const data = getData();
   const { replay } = data;
@@ -78,220 +68,223 @@ function Index() {
       resetScroll: false,
     });
 
+  const sectionTitle = "text-4xl font-semibold tracking-tight text-balance sm:text-5xl";
+  const navLink = "text-muted-foreground transition-colors hover:text-foreground";
+
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-3 sm:px-6">
-          <p className="font-mono text-xs text-muted-foreground">
-            {data.suite} · agent repair study
-          </p>
-          <nav aria-label="Sections" className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-            <a href="#replay" className="hover:underline">
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-12 max-w-[1240px] items-center justify-between gap-6 px-5 sm:px-8">
+          <p className="truncate text-sm font-semibold tracking-tight">{data.suite}</p>
+          <nav aria-label="Sections" className="flex shrink-0 gap-5 text-xs sm:gap-8">
+            <a href="#replay" className={navLink}>
               Replay
             </a>
-            <a href="#task" className="hover:underline">
+            <a href="#task" className={navLink}>
               This task
             </a>
-            <a href="#results" className="hover:underline">
+            <a href="#results" className={navLink}>
               Results
             </a>
-            <a href="#details" className="hover:underline">
+            <a href="#details" className={navLink}>
               Details
             </a>
           </nav>
         </div>
+        <div aria-hidden className="scroll-progress absolute inset-x-0 -bottom-px h-px bg-foreground" />
       </header>
 
-      <main className="mx-auto max-w-[1240px] px-4 sm:px-6">
-        <section className="grid gap-x-12 gap-y-6 py-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div className="min-w-0">
-            <h1 className="font-display text-4xl leading-[1.05] sm:text-5xl">{TITLE}</h1>
-            <p className="mt-3 max-w-2xl text-base text-muted-foreground">
-              Original Nemotron and post-trained Nemotron were each given the same damaged digit
-              classifier and tried to repair it.
-            </p>
-            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              The small CNN reads digits. The agents edit its weights. The trained agent used Halo
-              SFT followed by GRPO v4, checkpoint 64.
-            </p>
-          </div>
-          <div>
-            <p className="font-display text-6xl leading-none sm:text-7xl">
-              <span className="text-agent-base">{summary.baseSolved}</span>
-              <span aria-hidden className="text-muted-foreground">
-                {" "}
-                →{" "}
-              </span>
-              <span className="sr-only"> to </span>
-              <span className="text-agent-trained">{summary.trainedSolved}</span>
-              <span className="ml-3 font-sans text-xl font-medium tracking-tight">
-                tasks solved
-              </span>
-            </p>
-            <p className="mt-2 font-mono text-sm">
-              {summary.episodes} paired {data.suite} episodes · {summary.tasks} tasks ×{" "}
-              {summary.seeds} seeds
-            </p>
-            <p className="mt-1 font-mono text-xs text-muted-foreground">
-              Solve rate: {SIDE_LABEL.base} {percent(summary.baseSolved, summary.episodes)} ·{" "}
-              {SIDE_LABEL.trained} {percent(summary.trainedSolved, summary.episodes)}
-            </p>
-          </div>
-        </section>
-
-        <section id="replay" aria-label="Digit replay" className="scroll-mt-4">
-          <ReplayStage replay={replay} />
-        </section>
-
-        <section id="task" className="scroll-mt-4 py-12">
-          <h2 className="font-display text-3xl">On this repair task</h2>
-          <p className="mt-1 font-mono text-xs text-muted-foreground">
-            {replay.task_id} · seed {replay.seed}
+      <main>
+        <section className="mx-auto max-w-4xl px-5 pt-14 pb-12 text-center sm:px-8 sm:pt-20 sm:pb-16">
+          <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
+            {TITLE}
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
+            Original Nemotron and post-trained Nemotron were each given the same damaged digit
+            classifier and tried to repair it.
           </p>
-          <div className="mt-6 grid gap-8 lg:grid-cols-[auto_minmax(0,1fr)]">
-            <dl className="grid grid-cols-2 gap-6 self-start">
-              <div className="border-l-2 border-agent-base pl-4">
-                <dt className="text-sm font-semibold text-agent-base">{SIDE_LABEL.base}</dt>
-                <dd className="mt-1 font-mono text-3xl font-medium">
+          <p className="mt-10 text-7xl leading-none font-semibold tracking-tighter tabular-nums sm:text-9xl">
+            <span className="text-agent-base">{summary.baseSolved}</span>
+            <span aria-hidden className="mx-3 font-light text-muted-foreground/60 sm:mx-5">
+              →
+            </span>
+            <span className="sr-only"> to </span>
+            <span className="text-agent-trained">{summary.trainedSolved}</span>
+          </p>
+          <p className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">tasks solved</p>
+          <p className="mt-3 text-base text-muted-foreground">
+            {summary.episodes} paired {data.suite} episodes · {summary.tasks} tasks ×{" "}
+            {summary.seeds} seeds
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+            {SIDE_LABEL.base} {percent(summary.baseSolved, summary.episodes)} ·{" "}
+            {SIDE_LABEL.trained} {percent(summary.trainedSolved, summary.episodes)}
+          </p>
+        </section>
+
+        <section
+          id="replay"
+          aria-label="Digit replay"
+          className="mx-auto max-w-[1240px] scroll-mt-16 px-3 sm:px-8"
+        >
+          <ReplayStage replay={replay} />
+          <p className="mx-auto mt-8 max-w-2xl text-center text-base text-pretty text-muted-foreground">
+            The small CNN reads digits. The agents edit its weights. The trained agent used Halo
+            SFT followed by GRPO v4, checkpoint 64.
+          </p>
+        </section>
+
+        <section id="task" className="mx-auto max-w-5xl scroll-mt-16 px-5 py-24 sm:px-8 sm:py-32">
+          <Reveal>
+            <h2 className={sectionTitle}>On this repair task</h2>
+            <p className="mt-4 max-w-2xl text-lg text-pretty text-muted-foreground">
+              How many of the {replay.probeSize} probe digits the network read correctly after
+              each agent’s repair attempt.
+            </p>
+          </Reveal>
+
+          <dl className="mt-12 grid gap-5 sm:grid-cols-2">
+            <Reveal>
+              <div className="h-full rounded-3xl bg-muted p-8 sm:p-10">
+                <dt className="text-base font-semibold text-agent-base">{SIDE_LABEL.base}</dt>
+                <dd className="mt-6 text-6xl font-semibold tracking-tighter tabular-nums sm:text-7xl">
                   {replay.baseCorrect}/{replay.probeSize}
                 </dd>
-                <dd className="font-mono text-sm text-muted-foreground">
+                <dd className="mt-3 text-base text-muted-foreground tabular-nums">
                   {percent(replay.baseCorrect, replay.probeSize)} of probe digits read correctly
                 </dd>
               </div>
-              <div className="border-l-2 border-agent-trained pl-4">
-                <dt className="text-sm font-semibold text-agent-trained">{SIDE_LABEL.trained}</dt>
-                <dd className="mt-1 font-mono text-3xl font-medium">
+            </Reveal>
+            <Reveal delay={120}>
+              <div className="h-full rounded-3xl bg-muted p-8 sm:p-10">
+                <dt className="text-base font-semibold text-agent-trained">{SIDE_LABEL.trained}</dt>
+                <dd className="mt-6 text-6xl font-semibold tracking-tighter tabular-nums sm:text-7xl">
                   {replay.trainedCorrect}/{replay.probeSize}
                 </dd>
-                <dd className="font-mono text-sm text-muted-foreground">
+                <dd className="mt-3 text-base text-muted-foreground tabular-nums">
                   {percent(replay.trainedCorrect, replay.probeSize)} of probe digits read correctly
                 </dd>
               </div>
-            </dl>
-            <div className="max-w-2xl space-y-3 text-sm text-muted-foreground">
-              <p>
-                This is digit accuracy on one task: how many of the {replay.probeSize} probe images
-                the network read correctly after each agent’s repair attempt. It is a different
-                measure from the headline, which counts how many of the {summary.episodes} benchmark
-                episodes each agent solved.
+            </Reveal>
+          </dl>
+
+          <div className="mt-16 grid gap-10 md:grid-cols-3">
+            <Reveal>
+              <h3 className="text-lg font-semibold tracking-tight">One task, not the benchmark</h3>
+              <p className="mt-3 text-base text-pretty text-muted-foreground">
+                This is digit accuracy on a single task. The headline is a different measure: how
+                many of the {summary.episodes} benchmark episodes each agent solved.
               </p>
-              <p>
-                The {replay.samples.length} examples in the replay are the first two probe images
-                of each digit, in probe order. The headline is not calculated from them.
+            </Reveal>
+            <Reveal delay={100}>
+              <h3 className="text-lg font-semibold tracking-tight">Twenty examples</h3>
+              <p className="mt-3 text-base text-pretty text-muted-foreground">
+                The {replay.samples.length} digits in the replay are the first two probe images of
+                each digit, in probe order. The headline is not calculated from them.
               </p>
-              <p>
-                The replay reconstructs the two network outcomes from the original network and the
+            </Reveal>
+            <Reveal delay={200}>
+              <h3 className="text-lg font-semibold tracking-tight">How the replay is made</h3>
+              <p className="mt-3 text-base text-pretty text-muted-foreground">
+                It reconstructs the two network outcomes from the original network and the
                 recorded edits. The original agent left the damaged layer unchanged. The trained
-                agent corrected the sign and refit the output layer using ridge regression. No live
-                language model runs here.
+                agent corrected the sign and refit the output layer using ridge regression. No
+                live language model runs here.
               </p>
-            </div>
+            </Reveal>
           </div>
 
           {featured && (
-            <details className="mt-8 rounded-lg border border-border bg-card">
-              <summary className="cursor-pointer p-4 text-base font-semibold">
-                Agent actions
-                <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
-                  {featured.base.timeline.length} versus {featured.trained.timeline.length} turns
-                </span>
-              </summary>
-              <div className="border-t border-border p-4">
-                <TimelinePair episode={featured} />
-                <p className="mt-4 text-xs text-muted-foreground">
-                  Tool names and final rewards as recorded for this episode. No scores were
-                  recorded between turns.
-                </p>
-              </div>
-            </details>
+            <Reveal className="mt-16">
+              <details className="overflow-hidden rounded-3xl border border-border bg-card">
+                <summary className="cursor-pointer p-6 text-lg font-semibold tracking-tight sm:px-8">
+                  Agent actions
+                  <span className="ml-3 text-sm font-normal text-muted-foreground">
+                    {featured.base.timeline.length} versus {featured.trained.timeline.length} turns
+                  </span>
+                </summary>
+                <div className="border-t border-border p-6 sm:p-8">
+                  <TimelinePair episode={featured} />
+                  <p className="mt-8 text-sm text-muted-foreground">
+                    Tool names and final rewards as recorded for this episode ({replay.task_id},
+                    seed {replay.seed}). No scores were recorded between turns.
+                  </p>
+                </div>
+              </details>
+            </Reveal>
           )}
         </section>
 
-        <section id="results" className="scroll-mt-4 border-t border-border py-12">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-3xl">Benchmark results</h2>
-              <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                {summary.baseSolved} and {summary.trainedSolved} solves out of {summary.episodes}{" "}
-                paired episodes. These totals always use every episode, whatever is selected below.
-              </p>
-            </div>
-            <DownloadLink />
-          </div>
-          <BenchmarkResults
-            episodes={data.episodes}
-            summary={summary}
-            family={search.family}
-            seed={search.seed}
-            onFamily={setFamily}
-            onSeed={setSeed}
-          />
-        </section>
-
-        <section id="details" className="scroll-mt-4 border-t border-border py-12">
-          <h2 className="font-display text-3xl">Research details</h2>
-          <div className="mt-6 grid gap-10 lg:grid-cols-2">
-            <div>
-              <h3 className="text-base font-semibold">Evaluation settings</h3>
-              <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-sm">
-                <dt className="text-muted-foreground">Original agent</dt>
-                <dd className="font-mono break-words">{data.base_model}</dd>
-                <dt className="text-muted-foreground">Trained agent</dt>
-                <dd className="font-mono break-words">{data.trained_model}</dd>
-                <dt className="text-muted-foreground">Solved when reward ≥</dt>
-                <dd className="font-mono">{data.solved_threshold}</dd>
-                {Object.entries(data.settings).map(([key, value]) => (
-                  <div key={key} className="contents">
-                    <dt className="font-mono text-muted-foreground">{key}</dt>
-                    <dd className="font-mono break-words">{formatSetting(value)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <div className="space-y-6 text-sm">
+        <section id="results" className="scroll-mt-16 bg-muted/60">
+          <div className="mx-auto max-w-5xl px-5 py-24 sm:px-8 sm:py-32">
+            <Reveal className="flex flex-wrap items-end justify-between gap-6">
               <div>
-                <h3 className="text-base font-semibold">Replay source</h3>
-                <p className="mt-2 text-muted-foreground">{replay.source}</p>
-              </div>
-              <div>
-                <h3 className="text-base font-semibold">Digits</h3>
-                <p className="mt-2 text-muted-foreground">{replay.dataset}</p>
-              </div>
-              <div>
-                <h3 className="text-base font-semibold">Credit</h3>
-                <p className="mt-2 text-muted-foreground">{replay.credit}</p>
-                <p className="mt-2 text-muted-foreground">
-                  The final layer shown in the replay was modified from the ModelZoo network by
-                  each agent’s repair attempt, and the activations are reconstructed from that
-                  network for these probe digits.
+                <h2 className={sectionTitle}>Benchmark results</h2>
+                <p className="mt-4 max-w-2xl text-lg text-pretty text-muted-foreground">
+                  {summary.baseSolved} and {summary.trainedSolved} solves out of {summary.episodes}{" "}
+                  paired episodes. An episode counts as solved when its reward reaches{" "}
+                  {data.solved_threshold}. These totals always use every episode, whatever is
+                  selected below.
                 </p>
-                <ul className="mt-3 space-y-1">
-                  <li>
-                    <a
-                      className="underline underline-offset-4"
-                      href="https://doi.org/10.5281/zenodo.6632086"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      ModelZoo dataset: doi.org/10.5281/zenodo.6632086
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      className="underline underline-offset-4"
-                      href="https://creativecommons.org/licenses/by/4.0/"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Licence: CC BY 4.0
-                    </a>
-                  </li>
-                </ul>
               </div>
               <DownloadLink />
-            </div>
+            </Reveal>
+            <Reveal className="mt-12">
+              <BenchmarkResults
+                episodes={data.episodes}
+                summary={summary}
+                family={search.family}
+                seed={search.seed}
+                onFamily={setFamily}
+                onSeed={setSeed}
+              />
+            </Reveal>
           </div>
+        </section>
+
+        <section id="details" className="mx-auto max-w-5xl scroll-mt-16 px-5 py-24 sm:px-8 sm:py-32">
+          <Reveal>
+            <h2 className={sectionTitle}>Research details</h2>
+          </Reveal>
+          <div className="mt-12 grid gap-10 md:grid-cols-3">
+            <Reveal>
+              <h3 className="text-lg font-semibold tracking-tight">Replay source</h3>
+              <p className="mt-3 text-base text-pretty text-muted-foreground">{replay.source}</p>
+            </Reveal>
+            <Reveal delay={100}>
+              <h3 className="text-lg font-semibold tracking-tight">Digits</h3>
+              <p className="mt-3 text-base text-pretty text-muted-foreground">{replay.dataset}</p>
+            </Reveal>
+            <Reveal delay={200}>
+              <h3 className="text-lg font-semibold tracking-tight">Credit</h3>
+              <p className="mt-3 text-base text-pretty break-words text-muted-foreground">
+                {replay.credit}
+              </p>
+              <p className="mt-3 text-base text-pretty text-muted-foreground">
+                The final layer shown in the replay was modified from the ModelZoo network by each
+                agent’s repair attempt, and the activations are reconstructed from that network.
+              </p>
+            </Reveal>
+          </div>
+          <Reveal className="mt-14 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border pt-8 text-sm">
+            <a
+              className="underline underline-offset-4"
+              href="https://doi.org/10.5281/zenodo.6632086"
+              target="_blank"
+              rel="noreferrer"
+            >
+              ModelZoo dataset (doi.org/10.5281/zenodo.6632086)
+            </a>
+            <a
+              className="underline underline-offset-4"
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Licence: CC BY 4.0
+            </a>
+            <DownloadLink className="sm:ml-auto" />
+          </Reveal>
         </section>
       </main>
     </div>

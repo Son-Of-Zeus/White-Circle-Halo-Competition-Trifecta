@@ -191,9 +191,9 @@ export function validateReplay(replay: Replay): ReplayMismatch[] {
 }
 
 // Diverging scale, mirrors --div-neg / --div-zero / --div-pos in src/styles.css.
-const NEG = [38, 103, 173] as const;
-const ZERO = [240, 236, 228] as const;
-const POS = [204, 96, 22] as const;
+const NEG = [0, 113, 227] as const;
+const ZERO = [238, 238, 242] as const;
+const POS = [240, 120, 30] as const;
 /** Colour for a signed value; `scale` is the value drawn at full strength. */
 export function divergingRgb(value: number, scale = 1): [number, number, number] {
   const t = scale === 0 ? 0 : Math.max(-1, Math.min(1, value / scale));

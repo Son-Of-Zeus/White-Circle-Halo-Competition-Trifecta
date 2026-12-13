@@ -35,5 +35,6 @@ use the editor.
 - The data file is imported twice from the same path: `?raw` (parsed once, avoids TS inferring a huge literal type) and `?url` (the download link). Why: one source for both the page and the download.
 - Rules for totals and replay maths are covered in `src/test/modelzoo.test.ts`; update it when the data file or those functions change.
 - Canvas colours for signed values come from `divergingRgb` in `src/lib/modelzoo.ts`, which mirrors the `--div-*` tokens in `src/styles.css`; change both together.
-- Fonts are bundled `@fontsource` packages imported in `src/styles.css`. Why: the page makes no external requests.
-- Replay playback is a single pass that stops on the result; autoplay is skipped under prefers-reduced-motion.
+- One font family site-wide (`--font-sans`: system face on Apple devices, bundled `@fontsource-variable/inter` elsewhere); no serif or monospace, use `tabular-nums` for figures. Why: owner wants one consistent typeface and the page makes no external requests.
+- Replay playback is a single pass that stops on the result; it starts when the stage scrolls into view and is skipped under prefers-reduced-motion.
+- Scroll-in animation goes through `src/components/Reveal.tsx`, which leaves on-screen content and reduced-motion visitors untouched. Why: content must stay visible without JavaScript.
