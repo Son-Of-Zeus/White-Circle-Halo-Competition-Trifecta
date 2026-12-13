@@ -99,34 +99,56 @@ function Index() {
       </header>
 
       <main>
-        <section className="mx-auto max-w-4xl px-5 pt-14 pb-12 text-center sm:px-8 sm:pt-20 sm:pb-16">
-          <h1 className="mx-auto max-w-3xl text-[2rem] leading-[1.15] font-medium tracking-[-0.025em] text-balance sm:text-5xl">
-            <span className="block">Gradient-Free</span>{" "}
-            <span className="block"><span className="whitespace-nowrap">Weight Space</span> Programming</span>{" "}
-            <span className="mt-5 block text-lg leading-snug font-normal tracking-normal text-muted-foreground sm:text-2xl">
-              with Nemotron-Orchestrator-8B
-            </span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
-            {DESCRIPTION}
-          </p>
-          <p className="mt-10 text-7xl leading-none font-semibold tracking-tighter tabular-nums sm:text-9xl">
-            <span className="text-agent-base">{summary.baseSolved}</span>
-            <span aria-hidden className="mx-3 font-light text-muted-foreground/60 sm:mx-5">
-              →
-            </span>
-            <span className="sr-only"> to </span>
-            <span className="text-agent-trained">{summary.trainedSolved}</span>
-          </p>
-          <p className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">tasks solved</p>
-          <p className="mt-3 text-base text-muted-foreground">
-            {summary.episodes} paired {data.suite} episodes · {summary.tasks} tasks ×{" "}
-            {summary.seeds} seeds
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-            {SIDE_LABEL.base} {percent(summary.baseSolved, summary.episodes)} ·{" "}
-            {SIDE_LABEL.trained} {percent(summary.trainedSolved, summary.episodes)}
-          </p>
+        <section className="mx-auto grid max-w-[1240px] gap-x-16 gap-y-12 px-5 pt-14 pb-14 sm:px-8 sm:pt-20 sm:pb-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-end">
+          <div>
+            <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.03em] sm:text-5xl lg:text-6xl">
+              <span className="block">Gradient-Free</span>{" "}
+              <span className="block">
+                <span className="whitespace-nowrap">Weight Space</span> Programming
+              </span>{" "}
+              <span className="mt-4 block text-xl leading-snug font-normal tracking-normal text-muted-foreground sm:mt-5 sm:text-2xl">
+                with Nemotron-Orchestrator-8B
+              </span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
+              {DESCRIPTION}
+            </p>
+          </div>
+
+          <div className="border-t border-border pt-6 lg:pb-1">
+            <p className="text-sm font-medium text-muted-foreground">Tasks solved</p>
+            <div className="mt-4 grid grid-cols-[auto_auto_auto] justify-start gap-x-5 gap-y-2 sm:gap-x-8">
+              <p className="col-start-1 row-start-1 text-sm font-semibold text-agent-base">
+                {SIDE_LABEL.base}
+              </p>
+              <p className="col-start-3 row-start-1 text-sm font-semibold text-agent-trained">
+                {SIDE_LABEL.trained}
+              </p>
+              <p className="col-start-1 row-start-2 text-7xl leading-none font-semibold tracking-tighter tabular-nums sm:text-8xl">
+                {summary.baseSolved}
+              </p>
+              <p
+                aria-hidden
+                className="col-start-2 row-start-2 self-center text-3xl leading-none font-light text-muted-foreground/60 sm:text-4xl"
+              >
+                →
+              </p>
+              <p className="col-start-3 row-start-2 text-7xl leading-none font-semibold tracking-tighter tabular-nums sm:text-8xl">
+                <span className="sr-only">to </span>
+                {summary.trainedSolved}
+              </p>
+              <p className="col-start-1 row-start-3 text-sm text-muted-foreground tabular-nums">
+                {percent(summary.baseSolved, summary.episodes)}
+              </p>
+              <p className="col-start-3 row-start-3 text-sm text-muted-foreground tabular-nums">
+                {percent(summary.trainedSolved, summary.episodes)}
+              </p>
+            </div>
+            <p className="mt-6 text-sm text-pretty text-muted-foreground">
+              {summary.episodes} paired {data.suite} episodes · {summary.tasks} tasks ×{" "}
+              {summary.seeds} seeds
+            </p>
+          </div>
         </section>
 
         <section
