@@ -47,3 +47,5 @@ use the editor.
 - Replay weights and class scores share one compact card per agent; never put them in separate scroll regions or behind an expansion control. Why: weight-row interaction must keep the matching score visible.
 
 - Replay stage timing controls emphasis only, never the visibility of maps, features or results. Why: digit changes and Play again must show results immediately.
+
+- The opening and research titles use phrase-level line breaks with a smaller model-name line, preserving the complete title text for heading accessibility and metadata. Why: avoid broken hyphenated phrases and an oversized model identifier.

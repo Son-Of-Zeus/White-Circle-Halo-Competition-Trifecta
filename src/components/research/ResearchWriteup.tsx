@@ -202,9 +202,13 @@ export function ResearchWriteup() {
             </p>
             <h2
               id="research-title"
-              className="mt-5 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl"
+              className="mt-5 max-w-3xl text-[2rem] leading-[1.15] font-medium tracking-[-0.025em] text-balance sm:text-5xl"
             >
-              Gradient-Free Weight-Space Programming with Nemotron-Orchestrator-8B
+              <span className="block">Gradient-Free</span>{" "}
+              <span className="block"><span className="whitespace-nowrap">Weight-Space</span> Programming</span>{" "}
+              <span className="mt-5 block text-lg leading-snug font-normal tracking-normal text-muted-foreground sm:text-2xl">
+                with Nemotron-Orchestrator-8B
+              </span>
             </h2>
             <p className="mt-8 text-lg">Pranav V · Uthaya Murthy · Varghese K James</p>
             <p className="mt-1 text-base text-muted-foreground">Team lead: @Son-Of-Zeus</p>

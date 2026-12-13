@@ -100,8 +100,12 @@ function Index() {
 
       <main>
         <section className="mx-auto max-w-4xl px-5 pt-14 pb-12 text-center sm:px-8 sm:pt-20 sm:pb-16">
-          <h1 className="text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
-            {TITLE}
+          <h1 className="mx-auto max-w-3xl text-[2rem] leading-[1.15] font-medium tracking-[-0.025em] text-balance sm:text-5xl">
+            <span className="block">Gradient-Free</span>{" "}
+            <span className="block"><span className="whitespace-nowrap">Weight-Space</span> Programming</span>{" "}
+            <span className="mt-5 block text-lg leading-snug font-normal tracking-normal text-muted-foreground sm:text-2xl">
+              with Nemotron-Orchestrator-8B
+            </span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
             {DESCRIPTION}
