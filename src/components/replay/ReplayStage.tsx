@@ -410,7 +410,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
     const next = (i + replay.samples.length) % replay.samples.length;
     setSelected(next);
     setHover(null);
-    // Clear the previous digit's outputs straight away.
+    // Restart only the stage emphasis; the new digit’s data stays visible immediately.
     setStep(reducedMotion.current ? LAST_STEP : 0);
     setPlaying(!reducedMotion.current);
     return next;
@@ -497,7 +497,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
           <MapGrid
             name="Stage 1"
             maps={sample.maps[0] ?? []}
-            revealed={step >= 1}
+            revealed={true}
             className="grid-cols-8 xl:grid-cols-2"
           />
         </StageBlock>
@@ -512,7 +512,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
           <MapGrid
             name="Stage 2"
             maps={sample.maps[1] ?? []}
-            revealed={step >= 2}
+            revealed={true}
             className="grid-cols-6 xl:grid-cols-2"
           />
         </StageBlock>
@@ -527,7 +527,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
           <MapGrid
             name="Stage 3"
             maps={sample.maps[2] ?? []}
-            revealed={step >= 3}
+            revealed={true}
             className="grid-cols-4 xl:grid-cols-2"
           />
         </StageBlock>
@@ -539,7 +539,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
           active={step === 4}
           className="w-full max-w-md xl:w-auto"
         >
-          <FeatureStrip features={sample.features} revealed={step >= 4} />
+          <FeatureStrip features={sample.features} revealed={true} />
         </StageBlock>
 
       </div>
@@ -557,7 +557,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
               side={side}
               scores={scores[side]}
               trueLabel={sample.label}
-              revealed={done}
+              revealed={true}
               highlight={hover?.side === side ? hover.c : null}
             >
               <WeightHeatmap
@@ -635,9 +635,7 @@ export function ReplayStage({ replay }: { replay: Replay }) {
           ))}
         </div>
         <p aria-live="polite" className="sr-only">
-          {done
-            ? `Result for true digit ${sample.label}: ${SIDE_LABEL.base} reads ${argmax(scores.base)}, ${SIDE_LABEL.trained} reads ${argmax(scores.trained)}.`
-            : `${STEP_LABELS[step] ?? ""}, step ${step + 1} of ${STEP_LABELS.length}.`}
+          {`Result for true digit ${sample.label}: ${SIDE_LABEL.base} reads ${argmax(scores.base)}, ${SIDE_LABEL.trained} reads ${argmax(scores.trained)}.`}
         </p>
       </div>
 

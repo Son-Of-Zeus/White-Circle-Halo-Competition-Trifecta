@@ -45,3 +45,5 @@ use the editor.
 - Public model identifiers in the pipeline and reproduction links share `ARTIFACTS`; archived `RESEARCH.ids` remain unchanged. Why: displayed and copied release values must agree without modifying archived run data.
 
 - Replay weights and class scores share one compact card per agent; never put them in separate scroll regions or behind an expansion control. Why: weight-row interaction must keep the matching score visible.
+
+- Replay stage timing controls emphasis only, never the visibility of maps, features or results. Why: digit changes and Play again must show results immediately.
