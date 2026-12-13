@@ -6,6 +6,7 @@ import { LoopDiagram, PipelineDiagram } from "@/components/research/Diagrams";
 import { RepairWalkthrough } from "@/components/research/RepairWalkthrough";
 import { Reveal } from "@/components/Reveal";
 import {
+  ARTIFACTS,
   COMMANDS,
   FINAL,
   FINAL_LABEL,
@@ -748,39 +749,16 @@ export function ResearchWriteup() {
                     </A>,
                   ],
                 },
-                {
-                  key: "merged",
+                ...ARTIFACTS.map((artifact) => ({
+                  key: artifact.label,
                   cells: [
-                    "Merged SFT v3 epoch 2",
-                    <div key="a" className="space-y-2">
-                      <CopyText text={ids.mergedRepo} label="merged SFT model name" />
-                      <CopyText text={ids.mergedRevision} label="merged SFT model revision" />
+                    artifact.label,
+                    <div key="a" className="break-all">
+                      <A href={artifact.href}>{artifact.repo}</A> ·{" "}
+                      <InlineCode>{artifact.revision}</InlineCode>
                     </div>,
                   ],
-                },
-                {
-                  key: "grpo",
-                  cells: [
-                    "GRPO v4 checkpoint 64",
-                    <div key="a" className="space-y-2">
-                      <CopyText text={ids.grpoRepo} label="GRPO adapter name" />
-                      <CopyText text={ids.grpoRevision} label="GRPO adapter revision" />
-                    </div>,
-                  ],
-                },
-                {
-                  key: "data",
-                  cells: [
-                    "WSP-Python data",
-                    <div key="a" className="space-y-2">
-                      <p>
-                        SFT v3, GRPO v3 prompt pool used for v4, Hard, Transfer and ModelZoo MNIST
-                        · release ID
-                      </p>
-                      <CopyText text={ids.dataRelease} label="data release ID" />
-                    </div>,
-                  ],
-                },
+                })),
               ]}
             />
             <p className={prose}>
@@ -884,7 +862,7 @@ export function ResearchWriteup() {
                 ],
                 ["Lovable", "Interactive ModelZoo replay, benchmark explorer and writeup"],
                 ["GitHub", "Source control and submission code"],
-                ["Codex, Antigravity, Grok Bot and Devin", "Coding, experiment support and review"],
+                ["Codex and Grok Bot", "Coding, experiment support and review"],
               ].map(([platform, role]) => ({ key: platform ?? "", cells: [platform, role] }))}
             />
           </Reveal>

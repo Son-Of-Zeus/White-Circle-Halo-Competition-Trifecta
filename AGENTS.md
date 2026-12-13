@@ -42,3 +42,4 @@ use the editor.
 - Writeup-only colours and fonts are CSS variables set on the article root (`--research-sft`, `--research-mono`), not in `src/styles.css`. Why: the writeup's styles stay scoped to the article.
 - Writeup data and chart controls are covered in `src/test/research.test.tsx`; update it with `src/lib/research.ts`.
 - `src/lib/research.ts` holds two experiments kept apart: `RESEARCH` (earlier three-stage comparison, feeds the chart) and `FINAL` (final paired benchmark, two models). Why: the owner reports them separately and SFT exists only in the earlier one.
+- Published reproduction links live in `ARTIFACTS` independently of `RESEARCH.ids`. Why: updating Section 08 must not alter the archived training diagrams.

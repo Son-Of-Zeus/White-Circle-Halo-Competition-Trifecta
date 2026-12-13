@@ -20,6 +20,34 @@ export type View = "overall" | Suite;
 export const VIEWS: readonly View[] = ["overall", "hard", "transfer", "modelzoo"];
 export type Metric = "solve" | "reward";
 
+/** Published artifacts supplied by the owner; separate from archived training diagram IDs. */
+export const ARTIFACTS = [
+  {
+    label: "SFT v3 epoch 2 adapter",
+    repo: "Son-Of-Zeus/Nemotron-8B-WSP-SFT",
+    href: "https://huggingface.co/Son-Of-Zeus/Nemotron-8B-WSP-SFT",
+    revision: "c2764b0b695848f386425680debca271c732c2ee",
+  },
+  {
+    label: "Merged SFT v3 epoch 2",
+    repo: "Son-Of-Zeus/Nemotron-8B-WSP-SFT-Merged",
+    href: "https://huggingface.co/Son-Of-Zeus/Nemotron-8B-WSP-SFT-Merged",
+    revision: "30afe7ab71d4f46d08a5b443c4c682915b83cd6a",
+  },
+  {
+    label: "GRPO v4 checkpoint 64",
+    repo: "Son-Of-Zeus/Nemotron-8B-Weight-Space-Programming",
+    href: "https://huggingface.co/Son-Of-Zeus/Nemotron-8B-Weight-Space-Programming",
+    revision: "f3bd0b8c3819508cca05ff33c1647861c96ebec9",
+  },
+  {
+    label: "WSP-Python data",
+    repo: "Son-Of-Zeus/halo-wsp-py-v4",
+    href: "https://huggingface.co/datasets/Son-Of-Zeus/halo-wsp-py-v4",
+    revision: "664db275da3f450591a1178e64966f8e9ce067ce",
+  },
+] as const;
+
 type PerStage = Record<Stage, number>;
 
 interface SuiteResult {
