@@ -4,13 +4,17 @@ import { describe, expect, it } from "vitest";
 import { ComparisonChart } from "@/components/research/ComparisonChart";
 import { getData, summarize } from "@/lib/modelzoo";
 import {
+  FINAL,
+  FINAL_SIDES,
   REPAIR_CODE,
   REPAIR_STEPS,
   RESEARCH,
   STAGES,
   SUITES,
+  finalResult,
   formatPercent,
   pointDifference,
+  solveRatio,
   viewResult,
 } from "@/lib/research";
 
@@ -46,10 +50,6 @@ describe("research writeup data", () => {
     expect(modelzoo.solved.grpo - modelzoo.solved.sft).toBe(4);
     expect(hard.solved.grpo).toBe(91);
     expect(hard.solved.sft).toBe(91);
-    // The two suites using real digit data: 74 of 252, then 169.
-    expect(transfer.episodes + modelzoo.episodes).toBe(252);
-    expect(transfer.solved.original + modelzoo.solved.original).toBe(74);
-    expect(transfer.solved.grpo + modelzoo.solved.grpo).toBe(169);
   });
 
   it("has 118 tasks, three episodes each, and per-seed counts that add up to the totals", () => {
@@ -88,6 +88,50 @@ describe("research writeup data", () => {
     expect(text(2).trim()).toBe("w.mul_(1.0 / f)");
     expect(text(3)).toContain("best = (a, i, f)");
     expect(text(3)).toContain("seq[best[1]].weight.mul_(best[2]); base = best[0]");
+  });
+});
+
+describe("final paired benchmark", () => {
+  const final = finalResult("overall");
+
+  it("solves 101 and 262 of 354 episodes, 28.53% and 74.01%", () => {
+    expect(final.episodes).toBe(354);
+    expect(final.solved.original).toBe(101);
+    expect(final.solved.checkpoint).toBe(262);
+    expect(formatPercent(final.solved.original, final.episodes)).toBe("28.53%");
+    expect(formatPercent(final.solved.checkpoint, final.episodes)).toBe("74.01%");
+    expect(final.solved.checkpoint - final.solved.original).toBe(161);
+  });
+
+  it("gains 45.48 points, 2.59 times the original solve rate", () => {
+    expect(pointDifference(final.solved.original, final.solved.checkpoint, final.episodes)).toBe("45.48");
+    expect(solveRatio(final.solved.original, final.solved.checkpoint)).toBe("2.59");
+  });
+
+  it("solves 71 then 170 of 252 episodes across Transfer and ModelZoo", () => {
+    const { transfer, modelzoo } = FINAL.suites;
+    expect(transfer.episodes + modelzoo.episodes).toBe(252);
+    expect(transfer.solved.original + modelzoo.solved.original).toBe(71);
+    expect(transfer.solved.checkpoint + modelzoo.solved.checkpoint).toBe(170);
+  });
+
+  it("has per-seed counts and suite rewards consistent with its totals", () => {
+    for (const side of FINAL_SIDES) {
+      expect(FINAL.seeds.reduce((n, row) => n + row.solved[side], 0)).toBe(final.solved[side]);
+      const weighted =
+        SUITES.reduce((n, s) => n + FINAL.suites[s].meanReward[side] * FINAL.suites[s].episodes, 0) /
+        final.episodes;
+      expect(Math.abs(weighted - final.meanReward[side])).toBeLessThan(0.0002);
+    }
+  });
+
+  it("keeps the same ModelZoo totals as the demo, 50 and 100 of 168, and stays apart from the earlier run", () => {
+    const demo = summarize(getData().episodes);
+    expect(FINAL.suites.modelzoo.episodes).toBe(demo.episodes);
+    expect(FINAL.suites.modelzoo.solved.original).toBe(demo.baseSolved);
+    expect(FINAL.suites.modelzoo.solved.checkpoint).toBe(demo.trainedSolved);
+    const earlier = viewResult("overall");
+    expect([earlier.solved.original, earlier.solved.sft, earlier.solved.grpo]).toEqual([108, 251, 260]);
   });
 });
 

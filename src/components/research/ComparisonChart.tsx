@@ -62,7 +62,7 @@ export function ComparisonChart() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div
           role="tablist"
-          aria-label="Benchmark suite"
+          aria-label="Benchmark suite, earlier training-stage comparison"
           className="flex flex-wrap gap-1 rounded-3xl bg-background p-1"
         >
           {VIEWS.map((v, i) => (
@@ -118,6 +118,9 @@ export function ComparisonChart() {
         className="mt-8 rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
       >
         <figcaption className="text-base font-semibold tracking-tight">
+          <span className="mb-1 block text-sm font-normal text-muted-foreground">
+            Earlier training-stage comparison
+          </span>
           {result.label} · {metric === "solve" ? "episodes solved" : "mean reward"}
           <span className="ml-2 font-normal text-muted-foreground tabular-nums">
             {result.episodes} episodes

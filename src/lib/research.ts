@@ -96,6 +96,72 @@ export const RESEARCH = {
   },
 } as const;
 
+/**
+ * Final paired benchmark: original model versus GRPO v4 checkpoint 64, run together.
+ * A separate experiment from the three-stage comparison above; the two are never mixed.
+ */
+export const FINAL_SIDES = ["original", "checkpoint"] as const;
+export type FinalSide = (typeof FINAL_SIDES)[number];
+export const FINAL_LABEL: Record<FinalSide, string> = {
+  original: "Original",
+  checkpoint: "Checkpoint 64",
+};
+type PerSide = Record<FinalSide, number>;
+
+export const FINAL = {
+  suites: {
+    hard: {
+      label: "Hard",
+      episodes: 102,
+      solved: { original: 30, checkpoint: 92 },
+      meanReward: { original: 0.4743, checkpoint: 0.9514 },
+    },
+    transfer: {
+      label: "Transfer",
+      episodes: 84,
+      solved: { original: 21, checkpoint: 70 },
+      meanReward: { original: 0.434, checkpoint: 0.8928 },
+    },
+    modelzoo: {
+      label: "ModelZoo MNIST",
+      episodes: 168,
+      solved: { original: 50, checkpoint: 100 },
+      meanReward: { original: 0.3644, checkpoint: 0.7391 },
+    },
+  } satisfies Record<Suite, { label: string; episodes: number; solved: PerSide; meanReward: PerSide }>,
+  /** Overall mean reward as reported; solve counts for Overall are summed from the suites. */
+  overallMeanReward: { original: 0.4126, checkpoint: 0.8368 } satisfies PerSide,
+  seeds: [
+    { seed: 0, tasks: 118, solved: { original: 35, checkpoint: 89 } },
+    { seed: 1, tasks: 118, solved: { original: 32, checkpoint: 86 } },
+    { seed: 2, tasks: 118, solved: { original: 34, checkpoint: 87 } },
+  ],
+} as const;
+
+export interface FinalResult {
+  label: string;
+  episodes: number;
+  solved: PerSide;
+  meanReward: PerSide;
+}
+
+export function finalResult(view: View): FinalResult {
+  if (view !== "overall") return FINAL.suites[view];
+  const sum = (pick: (s: FinalResult) => number) =>
+    SUITES.reduce((n, key) => n + pick(FINAL.suites[key]), 0);
+  return {
+    label: "Overall",
+    episodes: sum((s) => s.episodes),
+    solved: { original: sum((s) => s.solved.original), checkpoint: sum((s) => s.solved.checkpoint) },
+    meanReward: FINAL.overallMeanReward,
+  };
+}
+
+/** How many times the first solve count the second is, from the counts. */
+export function solveRatio(from: number, to: number): string {
+  return (to / from).toFixed(2);
+}
+
 export interface ViewResult {
   label: string;
   tab: string;

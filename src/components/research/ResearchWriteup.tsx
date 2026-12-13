@@ -7,14 +7,20 @@ import { RepairWalkthrough } from "@/components/research/RepairWalkthrough";
 import { Reveal } from "@/components/Reveal";
 import {
   COMMANDS,
+  FINAL,
+  FINAL_LABEL,
+  FINAL_SIDES,
   RESEARCH,
   STAGES,
   STAGE_LABEL,
   SUITES,
+  finalResult,
   formatPercent,
   formatReward,
   pointDifference,
+  solveRatio,
   viewResult,
+  type FinalSide,
   type Stage,
 } from "@/lib/research";
 import { cn } from "@/lib/utils";
@@ -30,6 +36,11 @@ const STAGE_TEXT: Record<Stage, string> = {
   original: "text-agent-base",
   sft: "text-(--research-sft)",
   grpo: "text-agent-trained",
+};
+
+const SIDE_TEXT: Record<FinalSide, string> = {
+  original: "text-agent-base",
+  checkpoint: "text-agent-trained",
 };
 
 const prose = "max-w-3xl space-y-5 text-lg text-pretty text-muted-foreground";
@@ -78,7 +89,14 @@ function Section({
   );
 }
 
-function Sub({ id, children }: { id: string; children: ReactNode }) {
+function Sub({ id, children, deeper }: { id: string; children: ReactNode; deeper?: boolean }) {
+  if (deeper) {
+    return (
+      <h5 id={id} className="scroll-mt-16 pt-2 text-xl font-semibold tracking-tight text-foreground">
+        {children}
+      </h5>
+    );
+  }
   return (
     <h4 id={id} className="scroll-mt-16 pt-4 text-2xl font-semibold tracking-tight text-foreground">
       {children}
@@ -134,7 +152,7 @@ function Table({
                     {c}
                   </th>
                 ) : (
-                  <td key={i} className={cn("px-6 py-4 align-top sm:px-8", numeric && "text-right")}>
+                  <td key={i} className={cn("px-6 py-4 align-top sm:px-8", numeric && "text-right whitespace-nowrap")}>
                     {c}
                   </td>
                 ),
@@ -158,6 +176,12 @@ const stageHead = (first: string): ReactNode[] => [
 
 export function ResearchWriteup() {
   const overall = viewResult("overall");
+  const final = finalResult("overall");
+  const realDigits = {
+    episodes: FINAL.suites.transfer.episodes + FINAL.suites.modelzoo.episodes,
+    original: FINAL.suites.transfer.solved.original + FINAL.suites.modelzoo.solved.original,
+    checkpoint: FINAL.suites.transfer.solved.checkpoint + FINAL.suites.modelzoo.solved.checkpoint,
+  };
   const { example, ids } = RESEARCH;
   const views = [...SUITES, "overall" as const];
 
@@ -195,18 +219,26 @@ export function ResearchWriteup() {
               then read <B>241 of 256 digits correctly</B>.
             </p>
             <p>
-              That is one example. Across 118 tasks and three sampling seeds, the original model
-              solved{" "}
+              Across {final.episodes} evaluation episodes, our post-trained model increased its
+              solve rate from{" "}
               <B>
-                {overall.solved.original} of {overall.episodes} episodes
+                {formatPercent(final.solved.original, final.episodes)} to{" "}
+                {formatPercent(final.solved.checkpoint, final.episodes)}
               </B>
-              . Supervised fine-tuning brought that to <B>{overall.solved.sft}</B>. Online
-              reinforcement learning took it to <B>{overall.solved.grpo}</B>.
+              , solving {final.solved.checkpoint - final.solved.original} additional episodes. On
+              independently pretrained MNIST networks from ModelZoo, it doubled the number of
+              successful solutions.
             </p>
           </Reveal>
         </header>
 
         <Section id="research-01-inside-the-repair" number="01" title="Inside the repair">
+          <Reveal>
+            <p className="max-w-3xl rounded-2xl bg-muted px-6 py-5 text-base text-pretty text-muted-foreground">
+              The replay, Python excerpt and three-stage example below come from the earlier
+              training-stage evaluation. Section 05 reports the final paired benchmark separately.
+            </p>
+          </Reveal>
           <Reveal className={prose}>
             <p>
               The replay follows <InlineCode>{example.taskId}</InlineCode>, sampling seed{" "}
@@ -407,13 +439,102 @@ export function ResearchWriteup() {
           </div>
         </Section>
 
-        <Section id="research-05-results" number="05" title="What changed after each stage">
+        <Section id="research-05-results" number="05" title="Evaluation results">
+          <Reveal className={prose}>
+            <Sub id="research-05-final">Final paired benchmark</Sub>
+            <p>
+              We evaluated the original Nemotron and GRPO v4 checkpoint 64 in the same Hugging Face
+              job on one NVIDIA H200. Each model attempted the same 118 tasks with three sampling
+              seeds. We verified that the task IDs, initial network hashes and sampling settings
+              matched across all {final.episodes} pairs. An episode counts as solved when its
+              reward reaches <B>{RESEARCH.solvedThreshold}</B>. Each episode has equal weight.
+            </p>
+            <p>
+              Checkpoint 64 solved{" "}
+              <B>
+                {final.solved.checkpoint} of {final.episodes} episodes
+              </B>
+              , compared with <B>{final.solved.original}</B> for the original model. That is a gain
+              of{" "}
+              <B>
+                {pointDifference(final.solved.original, final.solved.checkpoint, final.episodes)}{" "}
+                percentage points
+              </B>
+              , or <B>{solveRatio(final.solved.original, final.solved.checkpoint)}×</B> the
+              original solve rate.
+            </p>
+          </Reveal>
+          <Reveal>
+            <Table
+              caption="Final paired benchmark: episodes solved and mean reward by suite"
+              head={[
+                "Suite",
+                ...FINAL_SIDES.map((side) => (
+                  <span key={`s-${side}`} className={SIDE_TEXT[side]}>
+                    {FINAL_LABEL[side]} solved
+                  </span>
+                )),
+                ...FINAL_SIDES.map((side) => (
+                  <span key={`r-${side}`} className={SIDE_TEXT[side]}>
+                    {FINAL_LABEL[side]} mean reward
+                  </span>
+                )),
+              ]}
+              rows={views.map((v) => {
+                const r = finalResult(v);
+                return {
+                  key: v,
+                  bold: v === "overall",
+                  cells: [
+                    r.label,
+                    ...FINAL_SIDES.map(
+                      (side) =>
+                        `${r.solved[side]}/${r.episodes} · ${formatPercent(r.solved[side], r.episodes)}`,
+                    ),
+                    ...FINAL_SIDES.map((side) => formatReward(r.meanReward[side])),
+                  ],
+                };
+              })}
+              minWidth="min-w-[820px]"
+            />
+          </Reveal>
+          <Reveal>
+            <Table
+              caption="Final paired benchmark: episodes solved by sampling seed"
+              head={[
+                "Sampling seed",
+                ...FINAL_SIDES.map((side) => (
+                  <span key={side} className={SIDE_TEXT[side]}>
+                    {FINAL_LABEL[side]}
+                  </span>
+                )),
+              ]}
+              rows={FINAL.seeds.map((row) => ({
+                key: String(row.seed),
+                cells: [row.seed, ...FINAL_SIDES.map((side) => `${row.solved[side]}/${row.tasks}`)],
+              }))}
+              minWidth="min-w-[360px]"
+            />
+          </Reveal>
           <Reveal className={prose}>
             <p>
-              We compared three saved evaluation runs. All {overall.episodes} combinations of task
-              ID, sampling seed and initial network hash matched across the three stages. Each
-              episode has equal weight. An episode counts as solved when its reward reaches{" "}
-              <B>{RESEARCH.solvedThreshold}</B>. Three attempts on one task give three episodes.
+              The two evaluations produced the same ModelZoo solve totals,{" "}
+              <B>
+                {FINAL.suites.modelzoo.solved.original} and {FINAL.suites.modelzoo.solved.checkpoint}
+              </B>
+              . Individual attempts differed, so the replay and downloadable demo data describe the
+              earlier run.
+            </p>
+          </Reveal>
+
+          <Reveal className={cn(prose, "border-t border-border pt-10")}>
+            <Sub id="research-05-earlier">Earlier experiment · Training-stage comparison</Sub>
+            <p>
+              We used three earlier runs to examine the contribution of supervised fine-tuning and
+              GRPO. The SFT checkpoint was evaluated only in this comparison. All{" "}
+              {overall.episodes} combinations of task ID, sampling seed and initial network hash
+              matched across these three runs. We kept their results together so that each stage is
+              compared within the same experiment.
             </p>
           </Reveal>
           <Reveal>
@@ -421,9 +542,9 @@ export function ResearchWriteup() {
           </Reveal>
 
           <Reveal className="space-y-6">
-            <Sub id="research-05-solved">Episodes solved</Sub>
+            <Sub id="research-05-solved" deeper>Episodes solved</Sub>
             <Table
-              caption="Episodes solved by suite and stage"
+              caption="Earlier training-stage comparison: episodes solved by suite and stage"
               head={stageHead("Suite")}
               rows={views.map((v) => {
                 const r = viewResult(v);
@@ -460,13 +581,13 @@ export function ResearchWriteup() {
           </Reveal>
 
           <Reveal className="space-y-6">
-            <Sub id="research-05-reward">Mean reward</Sub>
+            <Sub id="research-05-reward" deeper>Mean reward</Sub>
             <p className={prose}>
               A partial repair can improve a classifier without crossing the solve threshold. Mean
               reward captures that difference.
             </p>
             <Table
-              caption="Mean reward by suite and stage"
+              caption="Earlier training-stage comparison: mean reward by suite and stage"
               head={stageHead("Suite")}
               rows={views.map((v) => {
                 const r = viewResult(v);
@@ -485,9 +606,9 @@ export function ResearchWriteup() {
           </Reveal>
 
           <Reveal className="space-y-6">
-            <Sub id="research-05-seeds">Consistency across sampling seeds</Sub>
+            <Sub id="research-05-seeds" deeper>Consistency across sampling seeds</Sub>
             <Table
-              caption="Episodes solved by sampling seed and stage"
+              caption="Earlier training-stage comparison: episodes solved by sampling seed and stage"
               head={stageHead("Seed")}
               rows={RESEARCH.seeds.map((row) => ({
                 key: String(row.seed),
@@ -512,9 +633,10 @@ export function ResearchWriteup() {
               examples used to find it.
             </p>
             <p>
-              We tested this workflow on small networks under controlled conditions. Across the two
-              suites using real digit data, the original model solved 74 of 252 episodes and
-              checkpoint 64 solved 169. The next question is whether an agent can do this when the
+              We tested this workflow on small networks under controlled conditions. In the final
+              paired benchmark, the original model solved {realDigits.original} of{" "}
+              {realDigits.episodes} episodes across Transfer and ModelZoo. Checkpoint 64 solved{" "}
+              {realDigits.checkpoint}. The next question is whether an agent can do this when the
               cause of a failure is unknown and several changes interact.
             </p>
           </Reveal>
@@ -559,10 +681,9 @@ export function ResearchWriteup() {
               <dd className="mt-3 text-base text-pretty text-muted-foreground">
                 Some hard tasks use familiar instructions and objectives, but different network
                 weights can require different repairs. Our strongest evidence of transfer comes
-                from ModelZoo, where checkpoint 64 solved {RESEARCH.suites.modelzoo.solved.grpo} of{" "}
-                {RESEARCH.suites.modelzoo.episodes} episodes on independently pretrained MNIST
-                networks, up from {RESEARCH.suites.modelzoo.solved.original} for the original
-                model.
+                from ModelZoo, where checkpoint 64 solved {FINAL.suites.modelzoo.solved.checkpoint}{" "}
+                of {FINAL.suites.modelzoo.episodes} episodes on independently pretrained MNIST
+                networks, up from {FINAL.suites.modelzoo.solved.original} for the original model.
               </dd>
             </Reveal>
             <Reveal delay={100}>
@@ -578,9 +699,12 @@ export function ResearchWriteup() {
                 Interface and general capabilities
               </dt>
               <dd className="mt-3 text-base text-pretty text-muted-foreground">
-                All three suites use the same Python tools. They measure network editing in that
-                environment. Broader instruction following, math and tool use require separate
-                checks.
+                Across a preliminary evaluation covering instruction following, general knowledge,
+                mathematics and tool use, the post-trained model passed 68 of 72 checks, compared
+                with 72 for the base model. Three of the four missed checks contained correct
+                answers with additional formatting. Both models achieved full scores on general
+                knowledge and tool use. Broader capability retention and transfer to unfamiliar
+                interfaces require further evaluation.
               </dd>
             </Reveal>
             <Reveal delay={100}>
@@ -658,6 +782,13 @@ export function ResearchWriteup() {
 
           <Reveal className="space-y-6">
             <Sub id="research-08-evaluation">Run the evaluation</Sub>
+            <p className={prose}>
+              For the final paired benchmark, we served the two models sequentially in one Hugging
+              Face job on the same H200. We ran the scorer against each local vLLM endpoint with{" "}
+              <InlineCode>--base-url http://127.0.0.1:8000/v1</InlineCode> and 16 workers. We
+              compared the per-episode network hashes and sampling settings before calculating the
+              results. The SFT-only run belongs to the earlier training-stage comparison.
+            </p>
             <p className={prose}>
               Use the submission checkout with Python 3.12, PyTorch, NumPy, scikit-learn, the
               Hugging Face CLI and vLLM 0.32.0. We used NVIDIA H200 hardware. The model can execute
