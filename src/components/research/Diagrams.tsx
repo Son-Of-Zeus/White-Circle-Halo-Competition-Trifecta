@@ -1,5 +1,5 @@
 import { CopyText } from "@/components/research/CodeBlock";
-import { LOOP_STEPS, RESEARCH } from "@/lib/research";
+import { ARTIFACTS, LOOP_STEPS, RESEARCH } from "@/lib/research";
 
 /** Arrow between diagram steps: points down in a stacked layout, right in a row. */
 function Arrow({ rowFrom }: { rowFrom: "md" | "lg" }) {
@@ -89,8 +89,8 @@ const STAGES = [
         <p className="text-sm text-pretty">
           We selected epoch two at step 106 and merged the adapter into the NVIDIA model.
         </p>
-        <Identifier label="Model" text={RESEARCH.ids.mergedRepo} />
-        <Identifier label="Revision" text={RESEARCH.ids.mergedRevision} />
+        <Identifier label="Model" text={ARTIFACTS[1].repo} />
+        <Identifier label="Revision" text={ARTIFACTS[1].revision} />
       </div>
     ),
   },
@@ -101,8 +101,8 @@ const STAGES = [
     body: (
       <div className="space-y-3">
         <Settings rows={grpo} />
-        <Identifier label="Adapter" text={RESEARCH.ids.grpoRepo} />
-        <Identifier label="Revision" text={RESEARCH.ids.grpoRevision} />
+        <Identifier label="Adapter" text={ARTIFACTS[2].repo} />
+        <Identifier label="Revision" text={ARTIFACTS[2].revision} />
       </div>
     ),
   },
