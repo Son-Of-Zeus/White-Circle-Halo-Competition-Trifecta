@@ -77,7 +77,7 @@ function Index() {
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-12 max-w-[1240px] items-center justify-between gap-6 px-5 sm:px-8">
           <p className="truncate text-sm font-semibold tracking-tight">{data.suite}</p>
-          <nav aria-label="Sections" className="flex shrink-0 gap-5 text-xs sm:gap-8">
+          <nav aria-label="Sections" className="flex shrink-0 gap-3 text-xs sm:gap-8">
             <a href="#replay" className={navLink}>
               Replay
             </a>
@@ -89,6 +89,9 @@ function Index() {
             </a>
             <a href="#details" className={navLink}>
               Details
+            </a>
+            <a href="#research-writeup" className={navLink}>
+              Writeup
             </a>
           </nav>
         </div>

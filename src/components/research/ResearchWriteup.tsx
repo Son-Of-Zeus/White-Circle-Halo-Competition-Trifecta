@@ -191,7 +191,7 @@ export function ResearchWriteup() {
       id="research-writeup"
       aria-labelledby="research-title"
       style={ARTICLE_TOKENS}
-      className="border-t border-border"
+      className="scroll-mt-16 border-t border-border"
     >
       <article className="mx-auto max-w-5xl px-5 sm:px-8">
         <header className="py-24 sm:py-32">
