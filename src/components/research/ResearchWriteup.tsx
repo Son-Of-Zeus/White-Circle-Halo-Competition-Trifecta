@@ -205,7 +205,7 @@ export function ResearchWriteup() {
               className="mt-5 max-w-3xl text-[2rem] leading-[1.15] font-medium tracking-[-0.025em] text-balance sm:text-5xl"
             >
               <span className="block">Gradient-Free</span>{" "}
-              <span className="block"><span className="whitespace-nowrap">Weight-Space</span> Programming</span>{" "}
+              <span className="block"><span className="whitespace-nowrap">Weight Space</span> Programming</span>{" "}
               <span className="mt-5 block text-lg leading-snug font-normal tracking-normal text-muted-foreground sm:text-2xl">
                 with Nemotron-Orchestrator-8B
               </span>
@@ -220,7 +220,7 @@ export function ResearchWriteup() {
               gradient step on the classifier?
             </p>
             <p>
-              We call this <B>gradient-free weight-space programming</B>. Nemotron writes Python to
+              We call this <B>gradient-free weight space programming</B>. Nemotron writes Python to
               inspect another network, try changes to its weights and measure what happens. In the
               repair above, the original agent left the damaged layer unchanged. The post-trained
               agent reversed the signs of that layer’s weights and refitted the output layer. The
@@ -642,7 +642,7 @@ export function ResearchWriteup() {
         <Section id="research-06-applications" number="06" title="Where this could help">
           <Reveal className={prose}>
             <p>
-              An engineer investigating a failing classifier could use weight-space programming to
+              An engineer investigating a failing classifier could use weight space programming to
               test a repair on a copy. The agent could return the exact tensor edits and the
               measurements that led it to keep them. The engineer could then check the modified
               network on separate examples before deciding whether to use the edit.

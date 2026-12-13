@@ -7,7 +7,7 @@ import { Reveal } from "@/components/Reveal";
 import { TimelinePair } from "@/components/replay/Timeline";
 import { SIDE_LABEL, findEpisode, getData, percent, summarize } from "@/lib/modelzoo";
 
-const TITLE = "Gradient-Free Weight-Space Programming with Nemotron-Orchestrator-8B";
+const TITLE = "Gradient-Free Weight Space Programming with Nemotron-Orchestrator-8B";
 const DESCRIPTION =
   "Can Nemotron repair a damaged digit classifier by editing its weights directly, without gradient descent? Watch the original and post-trained agents tackle the same network.";
 
@@ -102,7 +102,7 @@ function Index() {
         <section className="mx-auto max-w-4xl px-5 pt-14 pb-12 text-center sm:px-8 sm:pt-20 sm:pb-16">
           <h1 className="mx-auto max-w-3xl text-[2rem] leading-[1.15] font-medium tracking-[-0.025em] text-balance sm:text-5xl">
             <span className="block">Gradient-Free</span>{" "}
-            <span className="block"><span className="whitespace-nowrap">Weight-Space</span> Programming</span>{" "}
+            <span className="block"><span className="whitespace-nowrap">Weight Space</span> Programming</span>{" "}
             <span className="mt-5 block text-lg leading-snug font-normal tracking-normal text-muted-foreground sm:text-2xl">
               with Nemotron-Orchestrator-8B
             </span>
