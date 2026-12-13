@@ -5,6 +5,7 @@ import {
   argmax,
   computeScores,
   familyStats,
+  findContrastSample,
   findEpisode,
   getData,
   percent,
@@ -75,5 +76,15 @@ describe("digit replay", () => {
     const ep = findEpisode(data.episodes, replay.task_id, replay.seed);
     expect(ep?.base.timeline).toHaveLength(11);
     expect(ep?.trained.timeline).toHaveLength(3);
+  });
+});
+
+describe("opening figure", () => {
+  it("starts on the true 6 the original network reads as 1 and the trained network as 6", () => {
+    const sample = data.replay.samples[findContrastSample(data.replay)];
+    expect(sample?.label).toBe(6);
+    if (!sample) return;
+    expect(argmax(computeScores(data.replay, "base", sample))).toBe(1);
+    expect(argmax(computeScores(data.replay, "trained", sample))).toBe(6);
   });
 });

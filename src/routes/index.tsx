@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { BenchmarkResults, DownloadLink } from "@/components/BenchmarkResults";
+import { HeroFigure } from "@/components/HeroFigure";
 import { ReplayStage } from "@/components/replay/ReplayStage";
 import { ResearchWriteup } from "@/components/research/ResearchWriteup";
 import { Reveal } from "@/components/Reveal";
@@ -44,6 +45,11 @@ function Index() {
   const data = getData();
   const { replay } = data;
   const summary = summarize(data.episodes);
+  // Shown only when the trained count is a whole multiple of the original count.
+  const solvedRatio =
+    summary.baseSolved > 0 && summary.trainedSolved % summary.baseSolved === 0
+      ? summary.trainedSolved / summary.baseSolved
+      : null;
   const featured = findEpisode(data.episodes, replay.task_id, replay.seed);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -99,57 +105,63 @@ function Index() {
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-[1240px] gap-x-16 gap-y-12 px-5 pt-14 pb-14 sm:px-8 sm:pt-20 sm:pb-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-end">
-          <div>
-            <h1 className="text-4xl leading-[1.08] font-semibold tracking-[-0.03em] sm:text-5xl lg:text-6xl">
+        <section className="border-b border-paper-ink/10 bg-paper text-paper-ink">
+          <div className="mx-auto max-w-[1240px] px-5 pt-12 pb-10 sm:px-8 sm:pt-16 sm:pb-12">
+            <p className="font-mono text-xs tracking-[0.14em] text-paper-ink/60 uppercase">
+              Team Trifecta <span aria-hidden className="mx-1.5">/</span> White Circle Halo
+            </p>
+            <h1 className="mt-6 text-[clamp(2.5rem,6.4vw,5rem)] leading-[1.02] font-semibold tracking-[-0.035em]">
               <span className="block">Gradient Free</span>{" "}
-              <span className="block">
+              <span className="block sm:whitespace-nowrap">
                 <span className="whitespace-nowrap">Weight Space</span> Programming
-              </span>{" "}
-              <span className="mt-4 block text-xl leading-snug font-normal tracking-normal text-muted-foreground sm:mt-5 sm:text-2xl">
-                with Nemotron-Orchestrator-8B
               </span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
-              {DESCRIPTION}
-            </p>
-          </div>
 
-          <div className="border-t border-border pt-6 lg:pb-1">
-            <p className="text-sm font-medium text-muted-foreground">Tasks solved</p>
-            <div className="mt-4 grid grid-cols-[auto_auto_auto] justify-start gap-x-5 gap-y-2 sm:gap-x-8">
-              <p className="col-start-1 row-start-1 text-sm font-semibold text-agent-base">
-                {SIDE_LABEL.base}
-              </p>
-              <p className="col-start-3 row-start-1 text-sm font-semibold text-agent-trained">
-                {SIDE_LABEL.trained}
-              </p>
-              <p className="col-start-1 row-start-2 text-7xl leading-none font-semibold tracking-tighter tabular-nums sm:text-8xl">
-                {summary.baseSolved}
-              </p>
-              <p
-                aria-hidden
-                className="col-start-2 row-start-2 self-center text-3xl leading-none font-light text-muted-foreground/60 sm:text-4xl"
-              >
-                →
-              </p>
-              <p className="col-start-3 row-start-2 text-7xl leading-none font-semibold tracking-tighter tabular-nums sm:text-8xl">
-                <span className="sr-only">to </span>
-                {summary.trainedSolved}
-              </p>
-              <p className="col-start-1 row-start-3 text-sm text-muted-foreground tabular-nums">
-                {percent(summary.baseSolved, summary.episodes)}
-              </p>
-              <p className="col-start-3 row-start-3 text-sm text-muted-foreground tabular-nums">
-                {percent(summary.trainedSolved, summary.episodes)}
-              </p>
+            <div className="mt-8 grid gap-x-14 gap-y-12 lg:grid-cols-[38fr_62fr]">
+              <div>
+                <p className="max-w-md text-lg leading-[1.65] text-pretty text-paper-ink/75">
+                  We trained Nemotron-Orchestrator-8B to repair another neural network by editing
+                  its weights directly. No gradient descent on the network being repaired.
+                </p>
+                <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+                  <a
+                    href="#replay"
+                    className="inline-flex h-11 items-center rounded-full bg-paper-ink px-6 text-base font-medium text-paper outline-hidden transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-paper-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+                  >
+                    Watch the repair <span aria-hidden className="ml-2">↓</span>
+                  </a>
+                  <a
+                    href="#results"
+                    className="rounded-sm text-base text-paper-ink/75 underline decoration-paper-ink/30 underline-offset-4 outline-hidden transition-colors hover:text-paper-ink hover:decoration-paper-ink focus-visible:ring-2 focus-visible:ring-paper-ink focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
+                  >
+                    See results <span aria-hidden>↗</span>
+                  </a>
+                </div>
+              </div>
+              <HeroFigure replay={replay} />
             </div>
-            <p className="mt-6 text-sm text-pretty text-muted-foreground">
-              {summary.episodes} paired {data.suite} episodes · {summary.tasks} tasks ×{" "}
-              {summary.seeds} seeds
+
+            <p className="mt-12 flex flex-wrap items-baseline gap-x-8 gap-y-2 border-t border-paper-ink/20 pt-4 text-sm text-paper-ink/65 tabular-nums">
+              <span className="font-medium text-paper-ink">{data.suite}</span>
+              <span className="flex flex-wrap items-baseline gap-x-3">
+                <span>
+                  Original {summary.baseSolved}/{summary.episodes} (
+                  {percent(summary.baseSolved, summary.episodes)})
+                </span>
+                <span aria-hidden>→</span>
+                <span className="sr-only">to</span>
+                <span className="font-semibold text-agent-trained">
+                  {SIDE_LABEL.trained} {summary.trainedSolved}/{summary.episodes} (
+                  {percent(summary.trainedSolved, summary.episodes)})
+                </span>
+              </span>
+              {solvedRatio !== null && (
+                <span className="lg:ml-auto">{solvedRatio}× as many episodes solved</span>
+              )}
             </p>
           </div>
         </section>
+        <div aria-hidden className="h-10 sm:h-14" />
 
         <section
           id="replay"

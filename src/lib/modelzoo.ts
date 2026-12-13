@@ -146,6 +146,19 @@ export function computeScores(replay: Replay, side: Side, sample: Sample): numbe
   );
 }
 
+/**
+ * First replay sample the original agent's network misreads and the trained agent's reads
+ * correctly, taken from the recomputed class scores. Falls back to the first sample.
+ */
+export function findContrastSample(replay: Replay): number {
+  const found = replay.samples.findIndex(
+    (s) =>
+      argmax(computeScores(replay, "base", s)) !== s.label &&
+      argmax(computeScores(replay, "trained", s)) === s.label,
+  );
+  return found === -1 ? 0 : found;
+}
+
 export function argmax(values: number[]): number {
   let best = 0;
   let bestValue = -Infinity;

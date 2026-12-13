@@ -32,9 +32,12 @@
  */
 
 @theme inline {
-  /* One family site-wide: the system face on Apple devices, bundled Inter elsewhere. */
+  /* One family site-wide, bundled so it is the same on every device. */
   --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --shadow-soft: 0 30px 80px -40px oklch(0.22 0.02 265 / 0.28), 0 2px 6px -2px oklch(0.22 0.02 265 / 0.06);
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
   --color-agent-base: var(--agent-base);
   --color-agent-trained: var(--agent-trained);
   --color-div-neg: var(--div-neg);
@@ -103,6 +106,9 @@
   --border: oklch(0.91 0.004 265);
   --input: oklch(0.86 0.004 265);
   --ring: oklch(0.52 0.19 285);
+  /* Opening section only: warm paper and near-black ink. */
+  --paper: oklch(0.972 0.012 85);
+  --paper-ink: oklch(0.2 0.008 60);
   /* The two agents. Distinct hues, neither one a warning color. */
   --agent-base: oklch(0.52 0.19 285);
   --agent-trained: oklch(0.55 0.11 185);
