@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { BenchmarkResults, DownloadLink } from "@/components/BenchmarkResults";
 import { ReplayStage } from "@/components/replay/ReplayStage";
+import { ResearchWriteup } from "@/components/research/ResearchWriteup";
 import { Reveal } from "@/components/Reveal";
 import { TimelinePair } from "@/components/replay/Timeline";
 import { SIDE_LABEL, findEpisode, getData, percent, summarize } from "@/lib/modelzoo";
@@ -286,6 +287,8 @@ function Index() {
             <DownloadLink className="sm:ml-auto" />
           </Reveal>
         </section>
+
+        <ResearchWriteup />
       </main>
     </div>
   );

@@ -1,0 +1,791 @@
+import type { CSSProperties, ReactNode } from "react";
+
+import { CodeBlock, CopyText, InlineCode } from "@/components/research/CodeBlock";
+import { ComparisonChart } from "@/components/research/ComparisonChart";
+import { LoopDiagram, PipelineDiagram } from "@/components/research/Diagrams";
+import { RepairWalkthrough } from "@/components/research/RepairWalkthrough";
+import { Reveal } from "@/components/Reveal";
+import {
+  COMMANDS,
+  RESEARCH,
+  STAGES,
+  STAGE_LABEL,
+  SUITES,
+  formatPercent,
+  formatReward,
+  pointDifference,
+  viewResult,
+  type Stage,
+} from "@/lib/research";
+import { cn } from "@/lib/utils";
+
+// Article-only tokens: a middle colour for the SFT stage and a fixed-width face for code.
+const ARTICLE_TOKENS = {
+  "--research-sft": "oklch(0.55 0.13 55)",
+  "--research-mono":
+    'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
+} as CSSProperties;
+
+const STAGE_TEXT: Record<Stage, string> = {
+  original: "text-agent-base",
+  sft: "text-(--research-sft)",
+  grpo: "text-agent-trained",
+};
+
+const prose = "max-w-3xl space-y-5 text-lg text-pretty text-muted-foreground";
+const strong = "font-semibold text-foreground";
+
+function A({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="rounded-sm text-foreground underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+    >
+      {children}
+    </a>
+  );
+}
+
+function B({ children }: { children: ReactNode }) {
+  return <strong className={strong}>{children}</strong>;
+}
+
+function Section({
+  id,
+  number,
+  title,
+  children,
+}: {
+  id: string;
+  number: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="scroll-mt-16 border-t border-border py-16 sm:py-24">
+      <Reveal>
+        <h3 id={id} className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          <span className="mb-3 block text-base font-medium text-muted-foreground tabular-nums">
+            {number}
+          </span>
+          {title}
+        </h3>
+      </Reveal>
+      <div className="mt-8 space-y-10">{children}</div>
+    </section>
+  );
+}
+
+function Sub({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <h4 id={id} className="scroll-mt-16 pt-4 text-2xl font-semibold tracking-tight text-foreground">
+      {children}
+    </h4>
+  );
+}
+
+function Table({
+  caption,
+  head,
+  rows,
+  numeric = true,
+  minWidth = "min-w-[560px]",
+}: {
+  caption: string;
+  head: ReactNode[];
+  rows: { key: string; cells: ReactNode[]; bold?: boolean }[];
+  numeric?: boolean;
+  minWidth?: string;
+}) {
+  return (
+    <div
+      role="region"
+      aria-label={caption}
+      tabIndex={0}
+      className="overflow-x-auto rounded-3xl border border-border bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
+    >
+      <table className={cn("w-full text-sm", minWidth)}>
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr className="border-b border-border text-left text-xs text-muted-foreground">
+            {head.map((h, i) => (
+              <th
+                key={i}
+                scope="col"
+                className={cn("px-6 py-4 font-medium sm:px-8", numeric && i > 0 && "text-right")}
+              >
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="tabular-nums">
+          {rows.map((r) => (
+            <tr key={r.key} className={cn("border-b border-border last:border-b-0", r.bold && "font-semibold")}>
+              {r.cells.map((c, i) =>
+                i === 0 ? (
+                  <th
+                    key={i}
+                    scope="row"
+                    className={cn("px-6 py-4 text-left align-top sm:px-8", r.bold ? "font-semibold" : "font-normal")}
+                  >
+                    {c}
+                  </th>
+                ) : (
+                  <td key={i} className={cn("px-6 py-4 align-top sm:px-8", numeric && "text-right")}>
+                    {c}
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const stageHead = (first: string): ReactNode[] => [
+  first,
+  ...STAGES.map((s) => (
+    <span key={s} className={STAGE_TEXT[s]}>
+      {STAGE_LABEL[s]}
+    </span>
+  )),
+];
+
+export function ResearchWriteup() {
+  const overall = viewResult("overall");
+  const { example, ids } = RESEARCH;
+  const views = [...SUITES, "overall" as const];
+
+  return (
+    <section
+      id="research-writeup"
+      aria-labelledby="research-title"
+      style={ARTICLE_TOKENS}
+      className="border-t border-border"
+    >
+      <article className="mx-auto max-w-5xl px-5 sm:px-8">
+        <header className="py-24 sm:py-32">
+          <Reveal>
+            <p className="text-base font-medium text-muted-foreground">
+              White Circle Halo Competition 2026 · NVIDIA Nemotron post-training
+            </p>
+            <h2
+              id="research-title"
+              className="mt-5 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl"
+            >
+              Teaching Nemotron to repair neural networks
+            </h2>
+            <p className="mt-8 text-lg">Pranav V · Uthaya Murthy · Varghese K James</p>
+            <p className="mt-1 text-base text-muted-foreground">Team lead: @Son-Of-Zeus</p>
+          </Reveal>
+          <Reveal className={cn(prose, "mt-12")}>
+            <p className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+              A digit classifier gets every one of 256 examples wrong. You can inspect its weights,
+              run Python and try edits. You have 15 turns. Where do you start?
+            </p>
+            <p>
+              We gave this problem to NVIDIA Nemotron-Orchestrator-8B before and after
+              post-training. The original agent left the damaged layer unchanged. The trained agent
+              tested a sign change, corrected the layer and refitted the output. The classifier
+              then read <B>241 of 256 digits correctly</B>.
+            </p>
+            <p>
+              That is one example. Across 118 tasks and three sampling seeds, the original model
+              solved{" "}
+              <B>
+                {overall.solved.original} of {overall.episodes} episodes
+              </B>
+              . Supervised fine-tuning brought that to <B>{overall.solved.sft}</B>. Online
+              reinforcement learning took it to <B>{overall.solved.grpo}</B>.
+            </p>
+          </Reveal>
+        </header>
+
+        <Section id="research-01-inside-the-repair" number="01" title="Inside the repair">
+          <Reveal className={prose}>
+            <p>
+              The replay follows <InlineCode>{example.taskId}</InlineCode>, sampling seed{" "}
+              {example.seed}. We started with a pretrained MNIST convolutional network from
+              ModelZoo. A sign reversal in one layer had disrupted its predictions. Both agents
+              could examine the same labeled examples, which we call the probe set.
+            </p>
+            <p>
+              Checkpoint 64 first measured accuracy and inspected the layers. Then it tried two
+              changes to each candidate weight tensor. Multiplying by −1 tested whether the signs
+              were wrong. Multiplying by 0.2 tested whether reducing the magnitude helped. After
+              measuring each candidate, it reversed the trial edit so that the next candidate
+              started from the same state.
+            </p>
+            <p>
+              Here is the function the agent actually ran, copied from its second Python call. The
+              surrounding code supplied the layer helpers and ran the search with gradient tracking
+              disabled.
+            </p>
+          </Reveal>
+          <Reveal>
+            <RepairWalkthrough />
+          </Reveal>
+          <Reveal className={prose}>
+            <p>
+              The search kept the best candidate that cleared its improvement threshold, then
+              repeated for up to three rounds. The agent also checked for outliers and used ridge
+              regression to refit the last linear layer from the probe examples.
+            </p>
+          </Reveal>
+          <Reveal>
+            <Table
+              caption="Measurement on this example"
+              head={stageHead("Measurement on this example")}
+              rows={[
+                {
+                  key: "turns",
+                  cells: ["Agent turns", ...STAGES.map((s) => example.turns[s])],
+                },
+                {
+                  key: "reward",
+                  cells: [
+                    "Task reward (hidden evaluation)",
+                    ...STAGES.map((s) => formatReward(example.reward[s])),
+                  ],
+                },
+              ]}
+            />
+          </Reveal>
+          <Reveal className={prose}>
+            <p>
+              The replay reconstructs the recorded edits and displays 20 probe images, two per
+              digit.
+            </p>
+          </Reveal>
+          <dl className="grid gap-5 sm:grid-cols-2">
+            <Reveal>
+              <div className="h-full rounded-3xl bg-muted p-8">
+                <dt className="text-base font-semibold">Probe set</dt>
+                <dd className="mt-3 text-base text-pretty text-muted-foreground">
+                  The <B>0/256 and 241/256</B> figures measure accuracy across the entire probe
+                  set.
+                </dd>
+              </div>
+            </Reveal>
+            <Reveal delay={120}>
+              <div className="h-full rounded-3xl bg-muted p-8">
+                <dt className="text-base font-semibold">Hidden evaluation</dt>
+                <dd className="mt-3 text-base text-pretty text-muted-foreground">
+                  Because the agent used these examples to choose edits, we checked the submitted
+                  repair on separate hidden inputs. The last row reports the task reward on that
+                  evaluation.
+                </dd>
+              </div>
+            </Reveal>
+          </dl>
+        </Section>
+
+        <Section id="research-02-tasks" number="02" title="How we built the tasks">
+          <Reveal className={prose}>
+            <p>
+              We wanted an agent that could test a hypothesis about a network and act on the
+              result. We built WSP-Python, an environment that generates a network, a request,
+              probe examples and a task-specific scoring function. A seed lets us reconstruct the
+              same starting conditions for another agent.
+            </p>
+            <p>
+              The agent has two tools. <InlineCode>run_python</InlineCode> executes code and
+              preserves variables between calls. <InlineCode>submit</InlineCode> sends the answer
+              or edited network to the evaluator. For repairs, the evaluator runs the network on
+              inputs the agent has not seen. Other tasks check a specific constraint, such as the
+              amount of pruning or the requested class mapping.
+            </p>
+          </Reveal>
+          <Reveal>
+            <LoopDiagram />
+          </Reveal>
+          <Reveal className={prose}>
+            <p>
+              The tasks include restoring damaged weights, diagnosing faults, pruning parameters,
+              suppressing or remapping classes, building logic functions and combining several
+              repairs. A single policy has to decide what to measure, which operation to try and
+              when to stop.
+            </p>
+          </Reveal>
+        </Section>
+
+        <Section id="research-03-training" number="03" title="How we trained the agent">
+          <Reveal>
+            <PipelineDiagram />
+          </Reveal>
+          <Reveal className={prose}>
+            <Sub id="research-03-sft">Supervised fine-tuning</Sub>
+            <p>
+              We wrote solvers that use the same tools as the agent. We recorded their Python
+              calls, observations and submissions. The resulting dataset contained{" "}
+              <B>885 demonstrations</B> before a 5% validation split, with 780 examples on
+              multilayer perceptrons and 105 on synthetic convolutional networks.
+            </p>
+            <p>
+              We trained a low-rank adapter with Halo 1.3.0, selected epoch two at step 106 and
+              merged the adapter into the NVIDIA model. This gave the next stage a starting policy
+              that already knew how to inspect tensors and submit edits.
+            </p>
+          </Reveal>
+          <Reveal className={prose}>
+            <Sub id="research-03-grpo">Online reinforcement learning</Sub>
+            <p>
+              We trained a fresh adapter on the merged model using Group Relative Policy
+              Optimization (GRPO). For each prompt, the policy generated eight attempts. Each
+              attempt ran in its own environment. We compared their rewards to update the policy.
+            </p>
+            <p>
+              The verifier scored the result. During training, a Python exception cost 0.05 per
+              turn, an identical code repeat cost 0.10 and failure to submit cost 0.15. We also
+              penalized unfinished reasoning and tool-use failures. The reward had a floor of −1.
+              The evaluation tables use the task verifier’s score, separate from these training
+              penalties.
+            </p>
+          </Reveal>
+          <Reveal>
+            <Table
+              caption="Training settings"
+              head={[
+                "Setting",
+                <span key="sft" className={STAGE_TEXT.sft}>
+                  SFT v3
+                </span>,
+                <span key="grpo" className={STAGE_TEXT.grpo}>
+                  GRPO v4
+                </span>,
+              ]}
+              rows={RESEARCH.settings.map((s) => ({ key: s.name, cells: [s.name, s.sft, s.grpo] }))}
+              minWidth="min-w-[440px]"
+            />
+          </Reveal>
+        </Section>
+
+        <Section id="research-04-benchmarks" number="04" title="What each benchmark tests">
+          <div className="grid gap-5 md:grid-cols-3">
+            <Reveal>
+              <div className="h-full rounded-3xl bg-muted p-8">
+                <h4 className="text-lg font-semibold tracking-tight">
+                  Hard · {RESEARCH.suites.hard.tasks} tasks
+                </h4>
+                <p className="mt-3 text-base text-pretty text-muted-foreground">
+                  Can the agent apply familiar techniques when the network changes? In one
+                  classifier family, training networks have six inputs, two hidden layers and four
+                  outputs. Hard networks have eight inputs, three hidden layers and five outputs.
+                  The suite also includes compound repairs.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={100}>
+              <div className="h-full rounded-3xl bg-muted p-8">
+                <h4 className="text-lg font-semibold tracking-tight">
+                  Transfer · {RESEARCH.suites.transfer.tasks} tasks
+                </h4>
+                <p className="mt-3 text-base text-pretty text-muted-foreground">
+                  Can the agent edit representations learned from real examples? We trained
+                  convolutional classifiers on the scikit-learn digits dataset and gave the agent
+                  tasks on those networks.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={200}>
+              <div className="h-full rounded-3xl bg-muted p-8">
+                <h4 className="text-lg font-semibold tracking-tight">
+                  ModelZoo MNIST · {RESEARCH.suites.modelzoo.tasks} tasks
+                </h4>
+                <p className="mt-3 text-base text-pretty text-muted-foreground">
+                  Can the agent work on classifiers trained independently of our generator? We took
+                  pretrained MNIST networks from Schürholt and colleagues and applied controlled
+                  changes. This is the suite shown in the interactive replay.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+        </Section>
+
+        <Section id="research-05-results" number="05" title="What changed after each stage">
+          <Reveal className={prose}>
+            <p>
+              We compared three saved evaluation runs. All {overall.episodes} combinations of task
+              ID, sampling seed and initial network hash matched across the three stages. Each
+              episode has equal weight. An episode counts as solved when its reward reaches{" "}
+              <B>{RESEARCH.solvedThreshold}</B>. Three attempts on one task give three episodes.
+            </p>
+          </Reveal>
+          <Reveal>
+            <ComparisonChart />
+          </Reveal>
+
+          <Reveal className="space-y-6">
+            <Sub id="research-05-solved">Episodes solved</Sub>
+            <Table
+              caption="Episodes solved by suite and stage"
+              head={stageHead("Suite")}
+              rows={views.map((v) => {
+                const r = viewResult(v);
+                return {
+                  key: v,
+                  bold: v === "overall",
+                  cells: [
+                    r.label,
+                    ...STAGES.map(
+                      (s) => `${r.solved[s]}/${r.episodes} · ${formatPercent(r.solved[s], r.episodes)}`,
+                    ),
+                  ],
+                };
+              })}
+              minWidth="min-w-[680px]"
+            />
+          </Reveal>
+          <Reveal className={prose}>
+            <p>
+              <B>Most of the gain came during supervised training.</B> SFT added 143 net solves.
+              GRPO added nine more, five on Transfer and four on ModelZoo. Hard stayed at 91
+              solves. The full pipeline gained{" "}
+              <B>
+                {pointDifference(overall.solved.original, overall.solved.grpo, overall.episodes)}{" "}
+                percentage points
+              </B>{" "}
+              over the original model. The incremental gain after SFT was{" "}
+              <B>
+                {pointDifference(overall.solved.sft, overall.solved.grpo, overall.episodes)}{" "}
+                percentage points
+              </B>
+              , calculated from the counts before rounding.
+            </p>
+          </Reveal>
+
+          <Reveal className="space-y-6">
+            <Sub id="research-05-reward">Mean reward</Sub>
+            <p className={prose}>
+              A partial repair can improve a classifier without crossing the solve threshold. Mean
+              reward captures that difference.
+            </p>
+            <Table
+              caption="Mean reward by suite and stage"
+              head={stageHead("Suite")}
+              rows={views.map((v) => {
+                const r = viewResult(v);
+                return {
+                  key: v,
+                  bold: v === "overall",
+                  cells: [r.label, ...STAGES.map((s) => formatReward(r.meanReward[s]))],
+                };
+              })}
+            />
+            <p className={prose}>
+              Transfer showed the clearest improvement in mean reward after GRPO. On ModelZoo, four
+              additional solves came with a small change in mean reward. This is why we report both
+              measures.
+            </p>
+          </Reveal>
+
+          <Reveal className="space-y-6">
+            <Sub id="research-05-seeds">Consistency across sampling seeds</Sub>
+            <Table
+              caption="Episodes solved by sampling seed and stage"
+              head={stageHead("Seed")}
+              rows={RESEARCH.seeds.map((row) => ({
+                key: String(row.seed),
+                cells: [row.seed, ...STAGES.map((s) => `${row.solved[s]}/${row.tasks}`)],
+              }))}
+              minWidth="min-w-[440px]"
+            />
+            <p className={prose}>
+              Each seed covers the same 118 tasks. These results describe variation across sampled
+              attempts on a fixed set. Fresh tasks are a separate test of generalization.
+            </p>
+          </Reveal>
+        </Section>
+
+        <Section id="research-06-applications" number="06" title="Where this could help">
+          <Reveal className={prose}>
+            <p>
+              The replay shows a practical debugging workflow. Given a classifier that suddenly
+              fails, an engineer could ask an agent to try reversible edits on a copy, identify a
+              promising layer and return the code with before-and-after measurements. A separate
+              test set lets the engineer check whether the proposed repair works beyond the
+              examples used to find it.
+            </p>
+            <p>
+              We tested this workflow on small networks under controlled conditions. Across the two
+              suites using real digit data, the original model solved 74 of 252 episodes and
+              checkpoint 64 solved 169. The next question is whether an agent can do this when the
+              cause of a failure is unknown and several changes interact.
+            </p>
+          </Reveal>
+          <Reveal>
+            <div className="rounded-3xl border border-dashed border-input p-8 sm:p-10">
+              <p className="inline-flex rounded-full bg-muted px-3 py-1 text-xs font-semibold tracking-wide uppercase">
+                Proposed experiment · not yet evaluated
+              </p>
+              <h4
+                id="research-06-future-work"
+                className="mt-5 text-2xl font-semibold tracking-tight text-balance"
+              >
+                Future work · Editing language model weights
+              </h4>
+              <div className={cn(prose, "mt-5 text-base")}>
+                <p>
+                  In this study, Nemotron edits small classifiers. A next step is to give it a
+                  language model to edit. For example, could the agent update one outdated fact in
+                  a small open-weight LLM while preserving its answers to unrelated questions?
+                </p>
+                <p>
+                  We would start with a copy of the model and restrict edits to a few candidate
+                  layers. The agent could try a low-rank weight update and check its effect on a
+                  small set of prompts. We would then test the change on unseen paraphrases,
+                  related facts that should stay the same and a broader set of language tasks. We
+                  would measure how often the edit works, how often it changes unrelated answers
+                  and whether it survives several successive edits.
+                </p>
+                <p className="font-medium text-foreground">
+                  This is a proposed experiment. We have not yet evaluated the agent on LLM weight
+                  editing.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </Section>
+
+        <Section id="research-07-limitations" number="07" title="Limitations">
+          <dl className="grid gap-x-10 gap-y-10 md:grid-cols-2">
+            <Reveal>
+              <dt className="text-lg font-semibold tracking-tight">Task diversity</dt>
+              <dd className="mt-3 text-base text-pretty text-muted-foreground">
+                Some hard tasks use familiar instructions and objectives, but different network
+                weights can require different repairs. Our strongest evidence of transfer comes
+                from ModelZoo, where checkpoint 64 solved {RESEARCH.suites.modelzoo.solved.grpo} of{" "}
+                {RESEARCH.suites.modelzoo.episodes} episodes on independently pretrained MNIST
+                networks, up from {RESEARCH.suites.modelzoo.solved.original} for the original
+                model.
+              </dd>
+            </Reveal>
+            <Reveal delay={100}>
+              <dt className="text-lg font-semibold tracking-tight">Scale and scope</dt>
+              <dd className="mt-3 text-base text-pretty text-muted-foreground">
+                We studied small multilayer perceptrons and convolutional networks. We have yet to
+                establish how well this approach works on large transformers or production
+                failures.
+              </dd>
+            </Reveal>
+            <Reveal>
+              <dt className="text-lg font-semibold tracking-tight">
+                Interface and general capabilities
+              </dt>
+              <dd className="mt-3 text-base text-pretty text-muted-foreground">
+                All three suites use the same Python tools. They measure network editing in that
+                environment. Broader instruction following, math and tool use require separate
+                checks.
+              </dd>
+            </Reveal>
+            <Reveal delay={100}>
+              <dt className="text-lg font-semibold tracking-tight">Attribution</dt>
+              <dd className="mt-3 text-base text-pretty text-muted-foreground">
+                The stage comparison shows how performance changed at each checkpoint. It cannot
+                isolate the effect of individual reward penalties. We would need controlled
+                training runs with one change at a time to answer that question.
+              </dd>
+            </Reveal>
+          </dl>
+        </Section>
+
+        <Section id="research-08-reproduce" number="08" title="Reproducing the experiment">
+          <Reveal className="space-y-6">
+            <Sub id="research-08-artifacts">Model and data</Sub>
+            <Table
+              caption="Model and data artifacts"
+              numeric={false}
+              head={["Artifact", "Identifier or version"]}
+              minWidth="min-w-[640px]"
+              rows={[
+                {
+                  key: "original",
+                  cells: [
+                    "Original model",
+                    <A
+                      key="a"
+                      href={`https://huggingface.co/nvidia/Nemotron-Orchestrator-8B/tree/${ids.originalRevision}`}
+                    >
+                      NVIDIA Nemotron-Orchestrator-8B
+                    </A>,
+                  ],
+                },
+                {
+                  key: "merged",
+                  cells: [
+                    "Merged SFT v3 epoch 2",
+                    <div key="a" className="space-y-2">
+                      <CopyText text={ids.mergedRepo} label="merged SFT model name" />
+                      <CopyText text={ids.mergedRevision} label="merged SFT model revision" />
+                    </div>,
+                  ],
+                },
+                {
+                  key: "grpo",
+                  cells: [
+                    "GRPO v4 checkpoint 64",
+                    <div key="a" className="space-y-2">
+                      <CopyText text={ids.grpoRepo} label="GRPO adapter name" />
+                      <CopyText text={ids.grpoRevision} label="GRPO adapter revision" />
+                    </div>,
+                  ],
+                },
+                {
+                  key: "data",
+                  cells: [
+                    "WSP-Python data",
+                    <div key="a" className="space-y-2">
+                      <p>
+                        SFT v3, GRPO v3 prompt pool used for v4, Hard, Transfer and ModelZoo MNIST
+                        · release ID
+                      </p>
+                      <CopyText text={ids.dataRelease} label="data release ID" />
+                    </div>,
+                  ],
+                },
+              ]}
+            />
+            <p className={prose}>
+              Load the GRPO adapter on the <B>merged SFT epoch-two backbone</B>. Loading it
+              directly on the original NVIDIA model skips the supervised stage.
+            </p>
+          </Reveal>
+
+          <Reveal className="space-y-6">
+            <Sub id="research-08-evaluation">Run the evaluation</Sub>
+            <p className={prose}>
+              Use the submission checkout with Python 3.12, PyTorch, NumPy, scikit-learn, the
+              Hugging Face CLI and vLLM 0.32.0. We used NVIDIA H200 hardware. The model can execute
+              arbitrary Python. Run the evaluator in a disposable environment without credentials
+              or access to unrelated files. Stage the evaluation files outside the checkout and set{" "}
+              <InlineCode>DATA</InlineCode> to their directory.
+            </p>
+            <CodeBlock code={COMMANDS.score} language="bash" title="Score both models (shell)" />
+            <p className={prose}>
+              The scorer checks the input files and writes a summary and per-seed episode logs.
+              Each run uses reasoning mode, seeds 0, 1 and 2, temperature 0.6, top-p 0.95 and a
+              limit of 15 turns. The release scorer uses a 40,960-token context and up to 8,192
+              output tokens per turn. For an existing isolated vLLM server, pass{" "}
+              <InlineCode>--base-url http://HOST:8000/v1</InlineCode> and verify the served weights
+              first.
+            </p>
+            <p className={prose}>
+              To reproduce the intermediate comparison, serve the epoch-two SFT adapter on the
+              original NVIDIA backbone under the name <InlineCode>ep2</InlineCode>. From the
+              checkout root, use the same evaluation files and a fresh output directory.
+            </p>
+            <CodeBlock
+              code={COMMANDS.evalRunner}
+              language="bash"
+              title="Evaluate the SFT epoch-two adapter (shell)"
+            />
+            <p className={prose}>
+              Compare the task-set hashes in the summaries before comparing scores. The archived
+              runs used <CopyText text={ids.hashHard} label="Hard task-set hash" /> for Hard,{" "}
+              <CopyText text={ids.hashTransfer} label="Transfer task-set hash" /> for Transfer and{" "}
+              <CopyText text={ids.hashModelzoo} label="ModelZoo task-set hash" /> for ModelZoo.
+            </p>
+          </Reveal>
+
+          <Reveal className="space-y-6">
+            <Sub id="research-08-training">Training recipe</Sub>
+            <p className={prose}>
+              The generators are <InlineCode>editor/wsp_py/build_dataset_v2.py</InlineCode> and{" "}
+              <InlineCode>editor/wsp_py/grpo_tasks.py</InlineCode>. Place{" "}
+              <InlineCode>sft_v3_train.jsonl</InlineCode> and{" "}
+              <InlineCode>grpo_v3_train.jsonl</InlineCode> in{" "}
+              <InlineCode>editor/wsp_py/data/</InlineCode> in a scratch checkout. The two Halo
+              recipes are <InlineCode>sft_orchestrator_wsp_py_v3.yaml</InlineCode> and{" "}
+              <InlineCode>grpo_orchestrator_wsp_py_v4.yaml</InlineCode> under{" "}
+              <InlineCode>editor/wsp_py/jobs/</InlineCode>.
+            </p>
+            <p className={prose}>
+              Run SFT in Halo 1.3.0. Set <InlineCode>EP2</InlineCode> to the epoch-two adapter
+              directory and <InlineCode>MERGED</InlineCode> to an empty output directory before
+              merging.
+            </p>
+            <CodeBlock code={COMMANDS.sft} language="bash" title="Train SFT and merge (shell)" />
+            <p className={prose}>
+              For online GRPO, use a separate rollout GPU and trainer GPU. The following preview
+              prints the two job commands without submitting them. Configure your own storage,
+              point both jobs to the merged backbone and disable automatic Hub uploads for a local
+              reproduction. See <InlineCode>editor/wsp_py/README.md</InlineCode> for the
+              environment setup.
+            </p>
+            <CodeBlock code={COMMANDS.grpo} language="bash" title="Preview the GRPO jobs (shell)" />
+          </Reveal>
+        </Section>
+
+        <Section id="research-09-platforms" number="09" title="Platforms used">
+          <Reveal>
+            <Table
+              caption="Platforms used and their role in the project"
+              numeric={false}
+              head={["Platform", "Role in the project"]}
+              rows={[
+                ["White Circle Halo 1.3.0", "Supervised fine-tuning and online GRPO"],
+                [
+                  "Hugging Face Jobs",
+                  "Rollout serving, training and evaluation. The GRPO v4 trainer and rollout server used two H200s and cost $52.03 together.",
+                ],
+                [
+                  "Hugging Face Hub and storage buckets",
+                  "Training data, checkpoints, run logs and evaluation artifacts",
+                ],
+                ["Modal", "H200 inference, approximately $120"],
+                [
+                  "NVIDIA Brev",
+                  "Exploratory external benchmark runs, separate from the three suites reported here",
+                ],
+                ["Lovable", "Interactive ModelZoo replay, benchmark explorer and writeup"],
+                ["GitHub", "Source control and submission code"],
+                ["Codex, Antigravity, Grok Bot and Devin", "Coding, experiment support and review"],
+              ].map(([platform, role]) => ({ key: platform ?? "", cells: [platform, role] }))}
+            />
+          </Reveal>
+        </Section>
+
+        <Section id="research-10-credits" number="10" title="Data and credits">
+          <Reveal>
+            <ul className="max-w-3xl space-y-5 text-base text-pretty text-muted-foreground">
+              <li>
+                <A href="https://huggingface.co/nvidia/Nemotron-Orchestrator-8B">
+                  NVIDIA Nemotron-Orchestrator-8B
+                </A>{" "}
+                supplied the base weights. We used revision{" "}
+                <CopyText text={ids.originalRevision} label="base model revision" />.
+              </li>
+              <li>
+                <A href="https://github.com/whitecircle/halo">White Circle Halo</A> supplied the
+                training framework.
+              </li>
+              <li>
+                <A href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">
+                  Scikit-learn digits
+                </A>{" "}
+                supplied the 8 × 8 handwritten digit images for Transfer.
+              </li>
+              <li>
+                Yann LeCun, Corinna Cortes and Christopher Burges created MNIST. We used the
+                original test images and labels for the ModelZoo evaluation.
+              </li>
+              <li>
+                <A href="https://doi.org/10.5281/zenodo.6632086">ModelZoo by Schürholt et al.</A>,
+                NeurIPS 2022 Datasets and Benchmarks, supplied the{" "}
+                <A href="https://zenodo.org/records/6632087">MNIST seed archive</A> under{" "}
+                <A href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</A>. We modified
+                pretrained networks to create the evaluation tasks and reconstructed the featured
+                repair for the replay.
+              </li>
+            </ul>
+          </Reveal>
+        </Section>
+      </article>
+    </section>
+  );
+}
