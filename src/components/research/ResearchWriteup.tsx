@@ -202,21 +202,23 @@ export function ResearchWriteup() {
               id="research-title"
               className="mt-5 text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl"
             >
-              Teaching Nemotron to repair neural networks
+              Gradient-Free Weight-Space Programming with Nemotron-Orchestrator-8B
             </h2>
             <p className="mt-8 text-lg">Pranav V · Uthaya Murthy · Varghese K James</p>
             <p className="mt-1 text-base text-muted-foreground">Team lead: @Son-Of-Zeus</p>
           </Reveal>
           <Reveal className={cn(prose, "mt-12")}>
             <p className="text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
-              A digit classifier gets every one of 256 examples wrong. You can inspect its weights,
-              run Python and try edits. You have 15 turns. Where do you start?
+              A digit classifier gets all 256 probe images wrong. You have 15 turns to fix it. Can
+              you change its behavior by editing its weights directly, without taking a single
+              gradient step on the classifier?
             </p>
             <p>
-              We gave this problem to NVIDIA Nemotron-Orchestrator-8B before and after
-              post-training. The original agent left the damaged layer unchanged. The trained agent
-              tested a sign change, corrected the layer and refitted the output. The classifier
-              then read <B>241 of 256 digits correctly</B>.
+              We call this <B>gradient-free weight-space programming</B>. Nemotron writes Python to
+              inspect another network, try changes to its weights and measure what happens. In the
+              repair above, the original agent left the damaged layer unchanged. The post-trained
+              agent reversed the signs of that layer’s weights and refitted the output layer. The
+              classifier then read <B>241 of 256 digits correctly</B>.
             </p>
             <p>
               Across {final.episodes} evaluation episodes, our post-trained model increased its
@@ -264,9 +266,11 @@ export function ResearchWriteup() {
           </Reveal>
           <Reveal className={prose}>
             <p>
-              The search kept the best candidate that cleared its improvement threshold, then
-              repeated for up to three rounds. The agent also checked for outliers and used ridge
-              regression to refit the last linear layer from the probe examples.
+              The agent kept the best edit that cleared its improvement threshold and repeated the
+              search for up to three rounds. It also checked for outliers. For the final layer, it
+              used <B>closed-form ridge regression</B>. It took the features produced by the
+              network and the known probe labels, then solved a system of linear equations for the
+              output weights and bias. This let it refit the layer without gradient descent.
             </p>
           </Reveal>
           <Reveal>
@@ -320,10 +324,10 @@ export function ResearchWriteup() {
         <Section id="research-02-tasks" number="02" title="How we built the tasks">
           <Reveal className={prose}>
             <p>
-              We wanted an agent that could test a hypothesis about a network and act on the
-              result. We built WSP-Python, an environment that generates a network, a request,
-              probe examples and a task-specific scoring function. A seed lets us reconstruct the
-              same starting conditions for another agent.
+              We built WSP-Python to test whether an agent can translate a behavior request into a
+              change in the weights. Each task supplies a target network, a request, probe examples
+              and a scoring function. A generation seed lets us reconstruct the same starting
+              conditions for another agent.
             </p>
             <p>
               The agent has two tools. <InlineCode>run_python</InlineCode> executes code and
@@ -351,6 +355,12 @@ export function ResearchWriteup() {
             <PipelineDiagram />
           </Reveal>
           <Reveal className={prose}>
+            <p>
+              We used gradient-based training to teach Nemotron this skill. “Gradient-free”
+              describes how the agent edits the target network. During GRPO, attempts that used
+              prohibited gradient or optimizer operations on the target received the minimum
+              training reward. The benchmark reports task success.
+            </p>
             <Sub id="research-03-sft">Supervised fine-tuning</Sub>
             <p>
               We wrote solvers that use the same tools as the agent. We recorded their Python
@@ -626,11 +636,10 @@ export function ResearchWriteup() {
         <Section id="research-06-applications" number="06" title="Where this could help">
           <Reveal className={prose}>
             <p>
-              The replay shows a practical debugging workflow. Given a classifier that suddenly
-              fails, an engineer could ask an agent to try reversible edits on a copy, identify a
-              promising layer and return the code with before-and-after measurements. A separate
-              test set lets the engineer check whether the proposed repair works beyond the
-              examples used to find it.
+              An engineer investigating a failing classifier could use weight-space programming to
+              test a repair on a copy. The agent could return the exact tensor edits and the
+              measurements that led it to keep them. The engineer could then check the modified
+              network on separate examples before deciding whether to use the edit.
             </p>
             <p>
               We tested this workflow on small networks under controlled conditions. In the final

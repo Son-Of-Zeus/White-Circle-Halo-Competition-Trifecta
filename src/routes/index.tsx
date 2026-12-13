@@ -7,9 +7,9 @@ import { Reveal } from "@/components/Reveal";
 import { TimelinePair } from "@/components/replay/Timeline";
 import { SIDE_LABEL, findEpisode, getData, percent, summarize } from "@/lib/modelzoo";
 
-const TITLE = "Can an 8B model repair a neural network?";
+const TITLE = "Gradient-Free Weight-Space Programming with Nemotron-Orchestrator-8B";
 const DESCRIPTION =
-  "Original and post-trained Nemotron each tried to repair the same damaged digit classifier. Watch one handwritten digit travel through the repaired networks.";
+  "Can Nemotron repair a damaged digit classifier by editing its weights directly, without gradient descent? Watch the original and post-trained agents tackle the same network.";
 
 interface ResultsSearch {
   family?: string;
@@ -101,8 +101,7 @@ function Index() {
             {TITLE}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
-            Original Nemotron and post-trained Nemotron were each given the same damaged digit
-            classifier and tried to repair it.
+            {DESCRIPTION}
           </p>
           <p className="mt-10 text-7xl leading-none font-semibold tracking-tighter tabular-nums sm:text-9xl">
             <span className="text-agent-base">{summary.baseSolved}</span>

@@ -81,17 +81,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Can an 8B model repair a neural network?" },
+      { title: "Gradient-Free Weight-Space Programming with Nemotron-Orchestrator-8B" },
       {
         name: "description",
         content:
-          "Original and post-trained Nemotron each tried to repair the same damaged digit classifier. Results from 168 paired ModelZoo MNIST episodes.",
+          "Can Nemotron repair a damaged digit classifier by editing its weights directly, without gradient descent? Watch the original and post-trained agents tackle the same network.",
       },
-      { property: "og:title", content: "Can an 8B model repair a neural network?" },
+      { property: "og:title", content: "Gradient-Free Weight-Space Programming with Nemotron-Orchestrator-8B" },
       {
         property: "og:description",
         content:
-          "Original and post-trained Nemotron each tried to repair the same damaged digit classifier. Results from 168 paired ModelZoo MNIST episodes.",
+          "Can Nemotron repair a damaged digit classifier by editing its weights directly, without gradient descent? Watch the original and post-trained agents tackle the same network.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
