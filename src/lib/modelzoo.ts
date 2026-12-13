@@ -99,6 +99,12 @@ export function summarize(episodes: Episode[]): Summary {
   };
 }
 
+/** Arithmetic mean of one agent's recorded rewards over the given episodes. */
+export function meanReward(episodes: Episode[], side: Side): number {
+  if (episodes.length === 0) return 0;
+  return episodes.reduce((sum, e) => sum + e[side].reward, 0) / episodes.length;
+}
+
 export interface FamilyStats {
   family: string;
   episodes: number;

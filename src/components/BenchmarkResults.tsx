@@ -6,7 +6,7 @@ import {
   DATA_URL,
   SIDE_LABEL,
   familyStats,
-  percent,
+  meanReward,
   type Episode,
   type Summary,
 } from "@/lib/modelzoo";
@@ -115,17 +115,16 @@ export function BenchmarkResults({
                   {summary.trainedSolved}/{summary.episodes}
                 </td>
                 <td className="px-6 py-3 sm:px-8 text-right">
-                  {percent(summary.baseSolved, summary.episodes)}
+                  {meanReward(episodes, "base").toFixed(3)}
                 </td>
                 <td className="px-6 py-3 sm:px-8 text-right">
-                  {percent(summary.trainedSolved, summary.episodes)}
+                  {meanReward(episodes, "trained").toFixed(3)}
                 </td>
               </tr>
             </tfoot>
           </table>
           <p className="px-6 py-5 text-sm text-muted-foreground sm:px-8">
-            The last row shows solve rates rather than mean rewards. Results differ by family and
-            by task; the trained agent did not do better on every one.
+            Results differ by family and by task; the trained agent did not do better on every one.
           </p>
         </div>
       </details>

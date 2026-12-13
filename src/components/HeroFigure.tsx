@@ -77,7 +77,7 @@ export function HeroFigure({ replay }: { replay: Replay }) {
           <span aria-hidden className="mx-2">
             /
           </span>
-          Same digit, two repairs
+          Same digit, two attempts
         </span>
         <span className="text-xs">The classifier’s reading after each agent’s edit</span>
       </figcaption>

@@ -56,3 +56,5 @@ use the editor.
 - The opening section is scoped: `bg-paper`/`paper-ink` tokens and `font-mono` (eyebrow only) are used nowhere else. Why: the owner's hero brief must not change the global theme.
 - `src/components/HeroFigure.tsx` keeps its own sample index and derives everything from the replay via `findContrastSample`, `computeScores`, `argmax` and `divergingRgb`; it never shares state with `ReplayStage`. Server render and reduced motion show the finished figure; the draw-in runs once on mount and never on sample changes.
 - Hero links are native hash anchors. Why: they must keep the current query parameters and not restart playback.
+- The dataset revision lives once in `DATASET_REVISION` (`src/lib/research.ts`); the dataset row link and `FROZEN_WEIGHTS_URL` derive from it.
+- The results table footer uses `meanReward(episodes, side)` over the unfiltered episode list, covered in `src/test/modelzoo.test.ts`.

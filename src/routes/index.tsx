@@ -120,8 +120,9 @@ function Index() {
             <div className="mt-8 grid gap-x-14 gap-y-12 lg:grid-cols-[38fr_62fr]">
               <div>
                 <p className="max-w-md text-lg leading-[1.65] text-pretty text-paper-ink/75">
-                  We trained Nemotron-Orchestrator-8B to repair another neural network by editing
-                  its weights directly. No gradient descent on the network being repaired.
+                  We trained Nemotron-Orchestrator-8B to edit another network’s weights directly. In
+                  this example, the trained agent repairs a digit classifier without gradient
+                  descent.
                 </p>
                 <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
                   <a
@@ -302,8 +303,9 @@ function Index() {
                 {replay.credit}
               </p>
               <p className="mt-3 text-base text-pretty text-muted-foreground">
-                The final layer shown in the replay was modified from the ModelZoo network by each
-                agent’s repair attempt, and the activations are reconstructed from that network.
+                Both agents started with the same damaged classifier. The original agent left its
+                final layer unchanged. The trained agent repaired the layer. The replay
+                reconstructs both outcomes.
               </p>
             </Reveal>
           </div>

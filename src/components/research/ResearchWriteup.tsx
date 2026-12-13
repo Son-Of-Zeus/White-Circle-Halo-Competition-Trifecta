@@ -8,6 +8,7 @@ import { Reveal } from "@/components/Reveal";
 import {
   ARTIFACTS,
   COMMANDS,
+  FROZEN_WEIGHTS_URL,
   FINAL,
   FINAL_LABEL,
   FINAL_SIDES,
@@ -332,8 +333,9 @@ export function ResearchWriteup() {
             <p>
               We built WSP-Python to test whether an agent can translate a behavior request into a
               change in the weights. Each task supplies a target network, a request, probe examples
-              and a scoring function. A generation seed lets us reconstruct the same starting
-              conditions for another agent.
+              and a scoring function. Task seeds define how we generate each network. We also froze
+              the starting weights for the published tasks because training a network from the same
+              seed on different CPUs can produce different weights.
             </p>
             <p>
               The agent has two tools. <InlineCode>run_python</InlineCode> executes code and
@@ -715,10 +717,10 @@ export function ResearchWriteup() {
               </dt>
               <dd className="mt-3 text-base text-pretty text-muted-foreground">
                 Across a preliminary evaluation covering instruction following, general knowledge,
-                mathematics and tool use, the post-trained model passed 68 of 72 checks, compared
+                mathematics and tool selection, the post-trained model passed 68 of 72 checks, compared
                 with 72 for the base model. Three of the four missed checks contained correct
                 answers with additional formatting. Both models achieved full scores on general
-                knowledge and tool use. Broader capability retention and transfer to unfamiliar
+                knowledge and tool selection. Broader capability retention and transfer to unfamiliar
                 interfaces require further evaluation.
               </dd>
             </Reveal>
@@ -788,6 +790,16 @@ export function ResearchWriteup() {
               or access to unrelated files. Stage the evaluation files outside the checkout and set{" "}
               <InlineCode>DATA</InlineCode> to their directory.
             </p>
+            <p className={prose}>
+              For the public release, we regenerated all 118 starting networks and verified their
+              hashes against the original paired run. The release scorer downloads the{" "}
+              <A href={FROZEN_WEIGHTS_URL}>frozen weights</A> and checks each task’s initial hash.
+              All 118 matched on Linux and macOS. Sampling seeds control the agent’s responses. Use
+              the same <InlineCode>--seeds</InlineCode> list for both models. The default is{" "}
+              <InlineCode>0,1,2</InlineCode>. <InlineCode>DATA</InlineCode> points to the dataset’s{" "}
+              <InlineCode>data/</InlineCode> directory. The scorer fetches the weight archive
+              separately unless <InlineCode>--weights-file</InlineCode> is supplied.
+            </p>
             <CodeBlock code={COMMANDS.score} language="bash" title="Score both models (shell)" />
             <p className={prose}>
               The scorer checks the input files and writes a summary and per-seed episode logs.
@@ -807,6 +819,12 @@ export function ResearchWriteup() {
               language="bash"
               title="Evaluate the SFT epoch-two adapter (shell)"
             />
+            <p className={prose}>
+              The standalone <InlineCode>eval_runner</InlineCode> command shown here generates
+              networks from the evaluation rows. It also accepts fresh rows in a separate data
+              directory. Compare the initial hashes before treating these results as a matched
+              comparison with the archived runs.
+            </p>
             <p className={prose}>
               Compare the task-set hashes in the summaries before comparing scores. The archived
               runs used <CopyText text={ids.hashHard} label="Hard task-set hash" /> for Hard,{" "}
@@ -891,7 +909,12 @@ export function ResearchWriteup() {
                 <A href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html">
                   Scikit-learn digits
                 </A>{" "}
-                supplied the 8 × 8 handwritten digit images for Transfer.
+                supplied the 8 × 8 handwritten digit images for Transfer. Original source:{" "}
+                <A href="https://doi.org/10.24432/C50P49">
+                  E. Alpaydin and C. Kaynak, Optical Recognition of Handwritten Digits (1998), UCI
+                  Machine Learning Repository
+                </A>
+                .
               </li>
               <li>
                 Yann LeCun, Corinna Cortes and Christopher Burges created MNIST. We used the

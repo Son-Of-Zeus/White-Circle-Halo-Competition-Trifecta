@@ -8,6 +8,7 @@ import {
   findContrastSample,
   findEpisode,
   getData,
+  meanReward,
   percent,
   summarize,
   validateReplay,
@@ -86,5 +87,13 @@ describe("opening figure", () => {
     if (!sample) return;
     expect(argmax(computeScores(data.replay, "base", sample))).toBe(1);
     expect(argmax(computeScores(data.replay, "trained", sample))).toBe(6);
+  });
+});
+
+describe("all-families mean reward", () => {
+  it("averages each agent's reward over all 168 episodes: 0.380 and 0.702", () => {
+    expect(data.episodes).toHaveLength(168);
+    expect(meanReward(data.episodes, "base").toFixed(3)).toBe("0.380");
+    expect(meanReward(data.episodes, "trained").toFixed(3)).toBe("0.702");
   });
 });

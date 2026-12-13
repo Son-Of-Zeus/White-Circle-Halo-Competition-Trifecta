@@ -20,6 +20,9 @@ export type View = "overall" | Suite;
 export const VIEWS: readonly View[] = ["overall", "hard", "transfer", "modelzoo"];
 export type Metric = "solve" | "reward";
 
+/** Pinned public release of the WSP-Python dataset. */
+export const DATASET_REVISION = "6ea581e8cce36710f7c8b7f5604cfb3efbbdae7e";
+
 /** Published artifacts supplied by the owner; separate from archived training diagram IDs. */
 export const ARTIFACTS = [
   {
@@ -43,10 +46,13 @@ export const ARTIFACTS = [
   {
     label: "WSP-Python data",
     repo: "Son-Of-Zeus/halo-wsp-py-v4",
-    href: "https://huggingface.co/datasets/Son-Of-Zeus/halo-wsp-py-v4",
-    revision: "664db275da3f450591a1178e64966f8e9ce067ce",
+    href: `https://huggingface.co/datasets/Son-Of-Zeus/halo-wsp-py-v4/tree/${DATASET_REVISION}`,
+    revision: DATASET_REVISION,
   },
 ] as const;
+
+/** Frozen starting weights for the published tasks, pinned to the dataset revision. */
+export const FROZEN_WEIGHTS_URL = `https://huggingface.co/datasets/Son-Of-Zeus/halo-wsp-py-v4/blob/${DATASET_REVISION}/assets/eval_weights.zip`;
 
 type PerStage = Record<Stage, number>;
 
