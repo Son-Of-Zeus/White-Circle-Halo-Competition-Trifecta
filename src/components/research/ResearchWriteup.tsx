@@ -30,7 +30,7 @@ import { cn } from "@/lib/utils";
 const ARTICLE_TOKENS = {
   "--research-sft": "oklch(0.55 0.13 55)",
   "--research-mono":
-    'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
+    '"Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
 } as CSSProperties;
 
 const STAGE_TEXT: Record<Stage, string> = {
@@ -202,11 +202,11 @@ export function ResearchWriteup() {
             </p>
             <h2
               id="research-title"
-              className="mt-5 max-w-3xl text-[2rem] leading-[1.15] font-medium tracking-[-0.025em] text-balance sm:text-5xl"
+              className="mt-5 max-w-3xl text-4xl leading-[1.08] font-semibold tracking-[-0.03em] sm:text-5xl lg:text-6xl"
             >
-              <span className="block">Gradient-Free</span>{" "}
+              <span className="block">Gradient Free</span>{" "}
               <span className="block"><span className="whitespace-nowrap">Weight Space</span> Programming</span>{" "}
-              <span className="mt-5 block text-lg leading-snug font-normal tracking-normal text-muted-foreground sm:text-2xl">
+              <span className="mt-4 block text-xl leading-snug font-normal tracking-normal text-muted-foreground sm:mt-5 sm:text-2xl">
                 with Nemotron-Orchestrator-8B
               </span>
             </h2>
@@ -220,7 +220,7 @@ export function ResearchWriteup() {
               gradient step on the classifier?
             </p>
             <p>
-              We call this <B>gradient-free weight space programming</B>. Nemotron writes Python to
+              We call this <B>gradient free weight space programming</B>. Nemotron writes Python to
               inspect another network, try changes to its weights and measure what happens. In the
               repair above, the original agent left the damaged layer unchanged. The post-trained
               agent reversed the signs of that layer’s weights and refitted the output layer. The
@@ -362,7 +362,7 @@ export function ResearchWriteup() {
           </Reveal>
           <Reveal className={prose}>
             <p>
-              We used gradient-based training to teach Nemotron this skill. “Gradient-free”
+              We used gradient-based training to teach Nemotron this skill. “Gradient free”
               describes how the agent edits the target network. During GRPO, attempts that used
               prohibited gradient or optimizer operations on the target received the minimum
               training reward. The benchmark reports task success.

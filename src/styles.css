@@ -8,7 +8,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -32,7 +33,7 @@
 
 @theme inline {
   /* One family site-wide: the system face on Apple devices, bundled Inter elsewhere. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --shadow-soft: 0 30px 80px -40px oklch(0.22 0.02 265 / 0.28), 0 2px 6px -2px oklch(0.22 0.02 265 / 0.06);
   --color-agent-base: var(--agent-base);
   --color-agent-trained: var(--agent-trained);
@@ -170,7 +171,6 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: "cv11", "ss01";
   }
   html {
     scroll-behavior: smooth;
