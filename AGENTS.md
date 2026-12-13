@@ -58,3 +58,4 @@ use the editor.
 - Hero links are native hash anchors. Why: they must keep the current query parameters and not restart playback.
 - The dataset revision lives once in `DATASET_REVISION` (`src/lib/research.ts`); the dataset row link and `FROZEN_WEIGHTS_URL` derive from it.
 - The results table footer uses `meanReward(episodes, side)` over the unfiltered episode list, covered in `src/test/modelzoo.test.ts`.
+- Efficiency figures live in `EFFICIENCY` (`src/lib/research.ts`); reductions and the tool-call difference are derived (`reductionPercent`, `toolCallsSaved`), covered in `src/test/research.test.tsx`. Why: displayed percentages must follow from the reported values.

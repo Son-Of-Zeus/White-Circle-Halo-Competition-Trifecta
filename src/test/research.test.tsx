@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ComparisonChart } from "@/components/research/ComparisonChart";
 import { getData, summarize } from "@/lib/modelzoo";
 import {
+  EFFICIENCY,
   FINAL,
   FINAL_SIDES,
   REPAIR_CODE,
@@ -12,9 +13,12 @@ import {
   STAGES,
   SUITES,
   finalResult,
+  formatEfficiency,
   formatPercent,
   pointDifference,
+  reductionPercent,
   solveRatio,
+  toolCallsSaved,
   viewResult,
 } from "@/lib/research";
 
@@ -132,6 +136,21 @@ describe("final paired benchmark", () => {
     expect(FINAL.suites.modelzoo.solved.checkpoint).toBe(demo.trainedSolved);
     const earlier = viewResult("overall");
     expect([earlier.solved.original, earlier.solved.sft, earlier.solved.grpo]).toEqual([108, 251, 260]);
+  });
+});
+
+describe("agent efficiency", () => {
+  it("cuts turns, tool calls, Python calls and wall time by 41.8%, 41.7%, 48.1% and 28.1%", () => {
+    expect(EFFICIENCY.map(reductionPercent)).toEqual(["41.8%", "41.7%", "48.1%", "28.1%"]);
+  });
+
+  it("makes 962 fewer tool calls", () => {
+    expect(toolCallsSaved()).toBe(962);
+  });
+
+  it("shows the figures as reported", () => {
+    expect(EFFICIENCY.map((r) => formatEfficiency(r, "original"))).toEqual(["6.590", "2,308", "1,963", "1,090.7 s"]);
+    expect(EFFICIENCY.map((r) => formatEfficiency(r, "checkpoint"))).toEqual(["3.836", "1,346", "1,019", "783.9 s"]);
   });
 });
 

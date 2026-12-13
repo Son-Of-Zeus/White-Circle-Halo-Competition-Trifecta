@@ -9,6 +9,8 @@ import {
   ARTIFACTS,
   COMMANDS,
   FROZEN_WEIGHTS_URL,
+  EFFICIENCY,
+  EFFICIENCY_SOURCES,
   FINAL,
   FINAL_LABEL,
   FINAL_SIDES,
@@ -17,10 +19,13 @@ import {
   STAGE_LABEL,
   SUITES,
   finalResult,
+  formatEfficiency,
   formatPercent,
   formatReward,
   pointDifference,
+  reductionPercent,
   solveRatio,
+  toolCallsSaved,
   viewResult,
   type FinalSide,
   type Stage,
@@ -543,6 +548,67 @@ export function ResearchWriteup() {
               . Individual attempts differed, so the replay and downloadable demo data describe the
               earlier run.
             </p>
+          </Reveal>
+
+          <Reveal className={cn(prose, "border-t border-border pt-10")}>
+            <Sub id="research-05-efficiency">Agent efficiency</Sub>
+            <p>
+              Post-training also improved how efficiently Nemotron approached each task. Across the
+              same {final.episodes} evaluation episodes, the trained agent solved{" "}
+              <B>{final.solved.checkpoint - final.solved.original} additional episodes</B> while
+              making <B>{toolCallsSaved().toLocaleString("en-US")} fewer tool calls</B>.
+            </p>
+          </Reveal>
+          <Reveal>
+            <Table
+              caption="Agent efficiency in the final paired benchmark"
+              head={[
+                "Metric",
+                <span key="o" className={SIDE_TEXT.original}>
+                  Original Nemotron
+                </span>,
+                <span key="c" className={SIDE_TEXT.checkpoint}>
+                  GRPO checkpoint 64
+                </span>,
+                "Reduction",
+              ]}
+              rows={EFFICIENCY.map((row) => ({
+                key: row.key,
+                cells: [
+                  row.label,
+                  formatEfficiency(row, "original"),
+                  formatEfficiency(row, "checkpoint"),
+                  <span
+                    key="r"
+                    data-testid={`efficiency-reduction-${row.key}`}
+                    className="font-medium text-agent-trained"
+                  >
+                    <span aria-hidden className="mr-1 font-normal opacity-60">
+                      ↓
+                    </span>
+                    {reductionPercent(row)}
+                  </span>,
+                ],
+              }))}
+              minWidth="min-w-[620px]"
+            />
+          </Reveal>
+          <Reveal className={prose}>
+            <p>
+              The trained agent reached solutions with fewer interactions overall. Python calls fell
+              by nearly half while the solve rate increased from{" "}
+              {formatPercent(final.solved.original, final.episodes)} to{" "}
+              {formatPercent(final.solved.checkpoint, final.episodes)}. Both models evaluated the
+              same tasks and sampling seeds sequentially on a single H200. Wall time reflects this
+              paired evaluation run and may vary across serving configurations.
+            </p>
+            <ul className="space-y-1 text-sm">
+              {EFFICIENCY_SOURCES.map((source) => (
+                <li key={source.href}>
+                  <A href={source.href}>{source.label}</A>
+                </li>
+              ))}
+            </ul>
           </Reveal>
 
           <Reveal className={cn(prose, "border-t border-border pt-10")}>

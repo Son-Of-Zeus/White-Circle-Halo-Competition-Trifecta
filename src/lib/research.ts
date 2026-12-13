@@ -172,6 +172,48 @@ export const FINAL = {
   ],
 } as const;
 
+/**
+ * Agent efficiency in the final paired benchmark, from the two evaluation summaries.
+ * Reductions are derived from these values, never typed in.
+ */
+export const EFFICIENCY_SOURCES = [
+  {
+    label: "Original evaluation summary",
+    href: "https://github.com/Son-Of-Zeus/halo/blob/pranav/competition/artifacts/paired-h200/base-summary.json",
+  },
+  {
+    label: "Trained evaluation summary",
+    href: "https://github.com/Son-Of-Zeus/halo/blob/pranav/competition/artifacts/paired-h200/trained-summary.json",
+  },
+] as const;
+
+export const EFFICIENCY = [
+  { key: "turns", label: "Mean agent turns per episode", original: 6.59, checkpoint: 3.836, digits: 3, unit: "" },
+  { key: "toolCalls", label: "Total tool calls", original: 2308, checkpoint: 1346, digits: 0, unit: "" },
+  { key: "pythonCalls", label: "Python calls", original: 1963, checkpoint: 1019, digits: 0, unit: "" },
+  { key: "wallTime", label: "Total evaluation wall time", original: 1090.7, checkpoint: 783.9, digits: 1, unit: " s" },
+] as const;
+export type EfficiencyRow = (typeof EFFICIENCY)[number];
+
+export function formatEfficiency(row: EfficiencyRow, side: FinalSide): string {
+  const value = row[side].toLocaleString("en-US", {
+    minimumFractionDigits: row.digits,
+    maximumFractionDigits: row.digits,
+  });
+  return `${value}${row.unit}`;
+}
+
+/** Percentage by which the trained agent's figure is lower, to one decimal. */
+export function reductionPercent(row: EfficiencyRow): string {
+  return `${(((row.original - row.checkpoint) / row.original) * 100).toFixed(1)}%`;
+}
+
+/** Tool calls the trained agent did not make, from the two totals. */
+export function toolCallsSaved(): number {
+  const row = EFFICIENCY.find((r) => r.key === "toolCalls")!;
+  return row.original - row.checkpoint;
+}
+
 export interface FinalResult {
   label: string;
   episodes: number;
